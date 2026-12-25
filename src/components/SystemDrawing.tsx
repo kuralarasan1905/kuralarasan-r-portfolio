@@ -2,7 +2,8 @@ export type System = {
   clients: string[];
   gate: [string, string];
   services: [string, string];
-  data: string;
+  /** Left out when the project has no database of its own. */
+  data?: string;
 };
 
 const W = 560;
@@ -15,18 +16,18 @@ export default function SystemDrawing({ name, system }: { name: string; system: 
   const w = (W - 48 - gap * (clients.length - 1)) / clients.length;
   const centre = (i: number) => 24 + w / 2 + i * (w + gap);
   const half = (W - 48 - gap) / 2;
-  const label = `${name}: ${clients.join(", ")} connect through ${gate.join(", ")} to ${services.join(" and ")}, with data in ${data}.`;
+  const label = `${name}: ${clients.join(", ")} connect through ${gate.join(", ")} to ${services.join(" and ")}${data ? `, with data in ${data}` : ""}.`;
   return (
-    <svg viewBox={`0 0 ${W} 470`} role="img" aria-label={label} className="w-full rounded-lg bg-background">
+    <svg viewBox={`0 0 ${W} ${data ? 470 : 352}`} role="img" aria-label={label} className="w-full rounded-lg bg-background">
       <g fill="none" stroke="#7d9088" strokeWidth="1.5">
         {clients.map((c, i) => (
           <path key={c} d={`M${centre(i)} 92 V118 H${W / 2} V144`} />
         ))}
         <path d={`M${W / 2} 208 V234 H${24 + half / 2} V260 M${W / 2} 234 H${W - 24 - half / 2} V260`} />
-        <path d={`M${24 + half / 2} 324 V350 H${W / 2} V376`} />
+        {data && <path d={`M${24 + half / 2} 324 V350 H${W / 2} V376`} />}
       </g>
       <g fill="none" stroke="var(--primary)" strokeWidth="3" className="flow">
-        <path pathLength={100} d={`M${centre(0)} 92 V118 H${W / 2} V144 M${W / 2} 208 V234 H${24 + half / 2} V260 M${24 + half / 2} 324 V350 H${W / 2} V376`} />
+        <path pathLength={100} d={`M${centre(0)} 92 V118 H${W / 2} V144 M${W / 2} 208 V234 H${24 + half / 2} V260${data ? ` M${24 + half / 2} 324 V350 H${W / 2} V376` : ""}`} />
       </g>
       {clients.map((c, i) => (
         <g key={c}>
@@ -51,11 +52,15 @@ export default function SystemDrawing({ name, system }: { name: string; system: 
           </text>
         </g>
       ))}
-      <path d={`M150 388 V426 A130 12 0 0 0 410 426 V388`} fill="var(--foreground)" />
-      <ellipse cx={W / 2} cy="388" rx="130" ry="12" fill="#38524a" />
-      <text x={W / 2} y="424" textAnchor="middle" fill="#fff" className={box}>
-        {data}
-      </text>
+      {data && (
+        <>
+          <path d={`M150 388 V426 A130 12 0 0 0 410 426 V388`} fill="var(--foreground)" />
+          <ellipse cx={W / 2} cy="388" rx="130" ry="12" fill="#38524a" />
+          <text x={W / 2} y="424" textAnchor="middle" fill="#fff" className={box}>
+            {data}
+          </text>
+        </>
+      )}
     </svg>
   );
 }
