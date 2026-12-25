@@ -14,7 +14,7 @@ const links = [
 export default function Navigation() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-50 bg-background/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 bg-background">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
         <Link href="/" className="text-lg font-semibold tracking-tight">
           Kuralarasan R

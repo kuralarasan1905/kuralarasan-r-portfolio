@@ -2,8 +2,10 @@
 
 import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
+import type { SceneState } from "../Scene3D";
+import { softBox } from "./kit";
+import { Baked, Pace, Warm } from "./Performance";
 
 const WHITE = "#fbfcfb";
 const STONE = "#d3dcd7";
@@ -20,9 +22,9 @@ type V3 = [number, number, number];
 
 function Block({ at, size, color = WHITE, r = 0.04, turn = 0 }: { at: V3; size: V3; color?: string; r?: number; turn?: number }) {
   return (
-    <RoundedBox args={size} radius={r} position={at} rotation={[0, turn, 0]} castShadow receiveShadow>
+    <mesh geometry={softBox(size, r)} position={at} rotation={[0, turn, 0]} castShadow receiveShadow>
       <meshStandardMaterial color={color} roughness={0.8} />
-    </RoundedBox>
+    </mesh>
   );
 }
 
@@ -31,7 +33,7 @@ function Signal({ on, at, size, shape = "box" }: { on: boolean; at: V3; size: V3
   const ref = useRef<THREE.MeshStandardMaterial>(null);
   useFrame((_, dt) => ref.current?.color.lerp(on ? GREEN : IDLE, 1 - Math.exp(-6 * dt)));
   return (
-    <mesh position={at} castShadow receiveShadow>
+    <mesh position={at} castShadow receiveShadow userData={{ live: true }}>
       {shape === "box" ? <boxGeometry args={size} /> : <cylinderGeometry args={[size[0], size[0], size[1], 40]} />}
       <meshStandardMaterial ref={ref} color={IDLE} roughness={0.6} />
     </mesh>
@@ -96,7 +98,7 @@ function Approval({ on, open }: { on: boolean; open: boolean }) {
           <meshBasicMaterial color={WHITE} />
         </mesh>
       </group>
-      <group ref={arm} position={[0.62, 0.55, -0.45]}>
+      <group ref={arm} userData={{ live: true }} position={[0.62, 0.55, -0.45]}>
         <mesh position={[0, 0, 0.85]} castShadow>
           <boxGeometry args={[0.09, 0.09, 1.9]} />
           <meshStandardMaterial color={INK} roughness={0.7} />
@@ -200,9 +202,9 @@ function Purchase({ step, still }: { step: number; still: boolean }) {
       </mesh>
       <group ref={group} position={[stationX(0), 0, LANE]}>
         <group position={[0, 0.5, 0]} rotation={[-0.25, 0, 0]}>
-          <RoundedBox args={[0.62, 0.84, 0.07]} radius={0.03} castShadow>
+          <mesh geometry={softBox([0.62, 0.84, 0.07], 0.03)} castShadow>
             <meshStandardMaterial ref={paper} color="#ffffff" roughness={0.55} />
-          </RoundedBox>
+          </mesh>
           {[0.24, 0.08, -0.05, -0.18].map((y, i) => (
             <mesh key={y} position={[i ? 0 : -0.08, y, 0.038]}>
               <planeGeometry args={[i ? 0.42 : 0.26, i ? 0.035 : 0.07]} />
@@ -236,9 +238,9 @@ function Camera({ step, still }: { step: number; still: boolean }) {
 
 const stations = [Vendor, Requisition, Approval, PurchaseOrder, GoodsReceipt, Invoice];
 
-export default function PurchaseModel({ step, still, active, onLost }: { step: number; still: boolean; active: boolean; onLost: () => void }) {
+export default function PurchaseModel({ step, still, active, onReady, onLost }: SceneState & { step: number }) {
   return (
-    <Canvas shadows="soft" flat dpr={[1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 24, position: [0, 8, 18] }} onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onLost)}>
+    <Canvas shadows="percentage" flat dpr={[1, 1.5]} frameloop={active ? "always" : "never"} camera={{ fov: 24, position: [0, 8, 18] }} onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onLost)}>
       <Camera step={step} still={still} />
       <ambientLight intensity={1.55} />
       <directionalLight
@@ -264,10 +266,14 @@ export default function PurchaseModel({ step, still, active, onLost }: { step: n
       <Block at={[0, -0.1, -0.05]} size={[GAP * COUNT, 0.2, 3.7]} color="#f7f9f8" r={0.08} />
       {stations.map((Station, i) => (
         <group key={i} position={[stationX(i), 0, -0.25]} rotation={[0, i === 2 ? 0 : -0.3, 0]} scale={1.22}>
-          <Station on={step === i} open={step >= 2} />
+          <Baked>
+            <Station on={step === i} open={step >= 2} />
+          </Baked>
         </group>
       ))}
       <Purchase step={step} still={still} />
+      <Pace />
+      <Warm onReady={onReady} />
     </Canvas>
   );
 }

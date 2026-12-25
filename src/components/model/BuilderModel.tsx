@@ -4,6 +4,8 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Box, C, Can, Mat, Monitor, type V3 } from "./kit";
+import type { SceneState } from "../Scene3D";
+import { Baked } from "./Performance";
 import { builder } from "./screens";
 import Stage from "./Stage";
 
@@ -15,7 +17,7 @@ const DESK = 1.36;
 
 const Ball = ({ at, size, color, rough = 0.6, turn }: { at: V3; size: V3 | number; color: string; rough?: number; turn?: V3 }) => (
   <mesh position={at} scale={size} rotation={turn} castShadow receiveShadow>
-    <sphereGeometry args={[1, 40, 32]} />
+    <sphereGeometry args={[1, 28, 20]} />
     <Mat color={color} rough={rough} />
   </mesh>
 );
@@ -53,7 +55,10 @@ function Arm({ side, hand, watch }: { side: -1 | 1; hand: THREE.Vector3; watch?:
     const along = (UPPER ** 2 - LOWER ** 2 + reach ** 2) / (2 * reach);
     const pole = new THREE.Vector3(side * 0.8, -1, -0.25);
     pole.addScaledVector(dir, -pole.dot(dir)).normalize();
-    const elbow = shoulder.clone().addScaledVector(dir, along).addScaledVector(pole, Math.sqrt(Math.max(0, UPPER ** 2 - along ** 2)));
+    const elbow = shoulder
+      .clone()
+      .addScaledVector(dir, along)
+      .addScaledVector(pole, Math.sqrt(Math.max(0, UPPER ** 2 - along ** 2)));
     const wrist = shoulder.clone().addScaledVector(dir, reach);
     place(sleeve.current, shoulder, elbow);
     place(fore.current, elbow, wrist);
@@ -89,17 +94,19 @@ function Arm({ side, hand, watch }: { side: -1 | 1; hand: THREE.Vector3; watch?:
         )}
       </group>
       <group ref={palm}>
-        <Ball at={[0, 0.07, 0]} size={[0.115, 0.14, 0.085]} color={SKIN} />
-        {[-0.066, -0.022, 0.022, 0.066].map((x, i) => (
-          <mesh key={x} position={[x, 0.21 - Math.abs(i - 1.5) * 0.012, 0]} castShadow>
-            <capsuleGeometry args={[0.026, 0.1, 6, 12]} />
+        <Baked>
+          <Ball at={[0, 0.07, 0]} size={[0.115, 0.14, 0.085]} color={SKIN} />
+          {[-0.066, -0.022, 0.022, 0.066].map((x, i) => (
+            <mesh key={x} position={[x, 0.21 - Math.abs(i - 1.5) * 0.012, 0]} castShadow>
+              <capsuleGeometry args={[0.026, 0.1, 6, 12]} />
+              <Mat color={SKIN} />
+            </mesh>
+          ))}
+          <mesh position={[side * -0.12, 0.09, 0]} rotation={[0, 0, side * 0.7]} castShadow>
+            <capsuleGeometry args={[0.028, 0.08, 6, 12]} />
             <Mat color={SKIN} />
           </mesh>
-        ))}
-        <mesh position={[side * -0.12, 0.09, 0]} rotation={[0, 0, side * 0.7]} castShadow>
-          <capsuleGeometry args={[0.028, 0.08, 6, 12]} />
-          <Mat color={SKIN} />
-        </mesh>
+        </Baked>
       </group>
     </>
   );
@@ -148,7 +155,7 @@ function Head({ headset, still }: { headset: React.RefObject<THREE.Group | null>
         <Mat color="#7a3f36" rough={0.5} />
       </mesh>
       <Ball at={[0, -0.03, 0.43]} size={[0.062, 0.085, 0.062]} color={SKIN} />
-      <group ref={eyes} position={[0, 0.07, 0]}>
+      <group ref={eyes} userData={{ live: true }} position={[0, 0.07, 0]}>
         {[-1, 1].map((s) => (
           <group key={s} position={[s * 0.16, 0, 0.385]} rotation={[0, s * 0.32, 0]}>
             <Ball at={[0, 0, 0]} size={[0.07, 0.044, 0.026]} color="#ffffff" rough={0.25} />
@@ -170,7 +177,7 @@ function Head({ headset, still }: { headset: React.RefObject<THREE.Group | null>
       {locks.map(([at, size, tilt], i) => (
         <Ball key={i} at={at} size={size} turn={[0, 0, tilt]} color={HAIR} rough={0.75} />
       ))}
-      <group ref={headset}>
+      <group ref={headset} userData={{ live: true }}>
         <mesh rotation={[0, 0, 0]} position={[0, 0.02, 0]} castShadow>
           <torusGeometry args={[0.6, 0.035, 14, 60, Math.PI]} />
           <Mat color={C.paper} rough={0.35} />
@@ -189,7 +196,16 @@ function Head({ headset, still }: { headset: React.RefObject<THREE.Group | null>
 }
 
 const profile = [
-  [0, 1.28], [0.47, 1.28], [0.48, 1.4], [0.47, 1.62], [0.5, 1.9], [0.55, 2.12], [0.55, 2.26], [0.45, 2.38], [0.28, 2.46], [0.17, 2.5],
+  [0, 1.28],
+  [0.47, 1.28],
+  [0.48, 1.4],
+  [0.47, 1.62],
+  [0.5, 1.9],
+  [0.55, 2.12],
+  [0.55, 2.26],
+  [0.45, 2.38],
+  [0.28, 2.46],
+  [0.17, 2.5],
 ].map(([x, y]) => new THREE.Vector2(x, y));
 
 /** The avatar. Steps 0 to 3 are the four stages of a project; step 3 waves. */
@@ -229,30 +245,34 @@ export function Person({ step, still }: { step: number; still: boolean }) {
   });
   return (
     <group position={[0, 0, -0.25]}>
-      {[-1, 1].map((s) => (
-        <group key={s} position={[s * 0.24, 0, 0]}>
-          <Can at={[0, 0.78, 0]} top={0.23} bottom={0.165} h={1.24} color={TROUSERS} rough={0.85} />
-          <Box at={[0, 0.1, 0.1]} size={[0.27, 0.2, 0.56]} color="#8a6446" rough={0.7} r={0.09} />
-          <Box at={[0, 0.03, 0.1]} size={[0.29, 0.06, 0.6]} color="#5b3f2c" r={0.03} />
-        </group>
-      ))}
-      <mesh scale={[1, 1, 0.64]} castShadow receiveShadow>
-        <latheGeometry args={[profile, 56]} />
-        <Mat color={SHIRT} rough={0.8} />
-      </mesh>
-      {[-1, 1].map((s) => (
-        <Ball key={s} at={[s * 0.5, 2.24, 0]} size={[0.2, 0.19, 0.19]} color={SHIRT} rough={0.8} />
-      ))}
-      {[1.62, 1.86, 2.1].map((y) => (
-        <Ball key={y} at={[0, y, 0.31 + (y - 1.62) * 0.09]} size={0.022} color="#e9ecea" rough={0.3} />
-      ))}
-      <Box at={[0.26, 2.05, 0.325]} size={[0.2, 0.2, 0.02]} turn={[-0.05, 0.3, 0]} color="#2d3133" rough={0.85} r={0.008} />
-      <Can at={[0, 2.54, 0.01]} top={0.155} h={0.3} color={SKIN} />
-      {[-1, 1].map((s) => (
-        <Box key={s} at={[s * 0.12, 2.47, 0.17]} size={[0.2, 0.15, 0.03]} turn={[-0.55, s * 0.5, s * 0.5]} color="#2f3436" rough={0.8} r={0.012} />
-      ))}
+      <Baked>
+        {[-1, 1].map((s) => (
+          <group key={s} position={[s * 0.24, 0, 0]}>
+            <Can at={[0, 0.78, 0]} top={0.23} bottom={0.165} h={1.24} color={TROUSERS} rough={0.85} />
+            <Box at={[0, 0.1, 0.1]} size={[0.27, 0.2, 0.56]} color="#8a6446" rough={0.7} r={0.09} />
+            <Box at={[0, 0.03, 0.1]} size={[0.29, 0.06, 0.6]} color="#5b3f2c" r={0.03} />
+          </group>
+        ))}
+        <mesh scale={[1, 1, 0.64]} castShadow receiveShadow>
+          <latheGeometry args={[profile, 56]} />
+          <Mat color={SHIRT} rough={0.8} />
+        </mesh>
+        {[-1, 1].map((s) => (
+          <Ball key={s} at={[s * 0.5, 2.24, 0]} size={[0.2, 0.19, 0.19]} color={SHIRT} rough={0.8} />
+        ))}
+        {[1.62, 1.86, 2.1].map((y) => (
+          <Ball key={y} at={[0, y, 0.31 + (y - 1.62) * 0.09]} size={0.022} color="#e9ecea" rough={0.3} />
+        ))}
+        <Box at={[0.26, 2.05, 0.325]} size={[0.2, 0.2, 0.02]} turn={[-0.05, 0.3, 0]} color="#2d3133" rough={0.85} r={0.008} />
+        <Can at={[0, 2.54, 0.01]} top={0.155} h={0.3} color={SKIN} />
+        {[-1, 1].map((s) => (
+          <Box key={s} at={[s * 0.12, 2.47, 0.17]} size={[0.2, 0.15, 0.03]} turn={[-0.55, s * 0.5, s * 0.5]} color="#2f3436" rough={0.8} r={0.012} />
+        ))}
+      </Baked>
       <group ref={head} position={[0, 3.06, 0.03]}>
-        <Head headset={headset} still={still} />
+        <Baked>
+          <Head headset={headset} still={still} />
+        </Baked>
       </group>
       <Arm side={-1} hand={left} />
       <Arm side={1} hand={right} watch />
@@ -288,7 +308,13 @@ export function Bubble({ lines, color, tail = -1 }: { lines: number[]; color: st
       <Box size={[1.4, h, 0.12]} color={color} rough={0.45} r={0.06} />
       <Box at={[tail * 0.45, -h / 2, 0]} size={[0.2, 0.2, 0.1]} turn={[0, 0, Math.PI / 4]} color={color} rough={0.45} r={0.02} />
       {lines.map((w, i) => (
-        <Box key={i} at={[-0.55 + w / 2, h / 2 - 0.21 - i * 0.17, 0.065]} size={[w, 0.06, 0.02]} color={color === C.green ? C.paper : i ? "#aab8b1" : C.green} r={0.009} />
+        <Box
+          key={i}
+          at={[-0.55 + w / 2, h / 2 - 0.21 - i * 0.17, 0.065]}
+          size={[w, 0.06, 0.02]}
+          color={color === C.green ? C.paper : i ? "#aab8b1" : C.green}
+          r={0.009}
+        />
       ))}
     </group>
   );
@@ -312,19 +338,21 @@ function Server({ step, still }: { step: number; still: boolean }) {
   });
   return (
     <group position={[-2.35, 0, -0.1]} rotation={[0, 0.35, 0]}>
-      <Box at={[0, 1.25, 0]} size={[1.15, 2.5, 0.95]} color="#2a3431" rough={0.45} metal={0.3} r={0.05} />
-      {Array.from({ length: 6 }, (_, i) => (
-        <group key={i} position={[0, 2.2 - i * 0.37, 0.48]}>
-          <Box size={[1, 0.3, 0.04]} color="#3b4844" rough={0.4} metal={0.4} r={0.015} />
-          <Box at={[-0.14, 0, 0.022]} size={[0.5, 0.05, 0.02]} color="#1b2422" r={0.008} />
-          {[0.25, 0.38].map((x, j) => (
-            <mesh key={x} position={[x, 0, 0.03]}>
-              <sphereGeometry args={[0.038, 20, 16]} />
-              <meshStandardMaterial ref={(m) => void (lights.current[i * 2 + j] = m)} color="#4c5955" roughness={0.3} />
-            </mesh>
-          ))}
-        </group>
-      ))}
+      <Baked>
+        <Box at={[0, 1.25, 0]} size={[1.15, 2.5, 0.95]} color="#2a3431" rough={0.45} metal={0.3} r={0.05} />
+        {Array.from({ length: 6 }, (_, i) => (
+          <group key={i} position={[0, 2.2 - i * 0.37, 0.48]}>
+            <Box size={[1, 0.3, 0.04]} color="#3b4844" rough={0.4} metal={0.4} r={0.015} />
+            <Box at={[-0.14, 0, 0.022]} size={[0.5, 0.05, 0.02]} color="#1b2422" r={0.008} />
+            {[0.25, 0.38].map((x, j) => (
+              <mesh key={x} position={[x, 0, 0.03]} userData={{ live: true }}>
+                <sphereGeometry args={[0.038, 20, 16]} />
+                <meshStandardMaterial ref={(m) => void (lights.current[i * 2 + j] = m)} color="#4c5955" roughness={0.3} />
+              </mesh>
+            ))}
+          </group>
+        ))}
+      </Baked>
     </group>
   );
 }
@@ -332,32 +360,40 @@ function Server({ step, still }: { step: number; still: boolean }) {
 function Desk({ step }: { step: number }) {
   return (
     <>
-      <Box at={[0.75, DESK - 0.05, 0.62]} size={[4.5, 0.1, 1.35]} color={C.wood} rough={0.6} r={0.03} />
-      {[[-1.35, 0.1], [2.85, 0.1], [-1.35, 1.15], [2.85, 1.15]].map(([x, z]) => (
-        <Can key={`${x}${z}`} at={[x, DESK / 2 - 0.05, z]} top={0.05} bottom={0.035} h={DESK - 0.1} color={C.dark} />
-      ))}
-      <group position={[0, DESK, 0.56]}>
-        <Box at={[0, 0.03, 0]} size={[0.95, 0.05, 0.34]} color={C.steel} metal={0.6} rough={0.4} r={0.02} />
-        {[-0.09, 0, 0.09].map((z) => (
-          <Box key={z} at={[0, 0.06, z]} size={[0.86, 0.02, 0.07]} color={C.dark} rough={0.8} r={0.008} />
+      <Baked>
+        <Box at={[0.75, DESK - 0.05, 0.62]} size={[4.5, 0.1, 1.35]} color={C.wood} rough={0.6} r={0.03} />
+        {[
+          [-1.35, 0.1],
+          [2.85, 0.1],
+          [-1.35, 1.15],
+          [2.85, 1.15],
+        ].map(([x, z]) => (
+          <Can key={`${x}${z}`} at={[x, DESK / 2 - 0.05, z]} top={0.05} bottom={0.035} h={DESK - 0.1} color={C.dark} />
         ))}
-      </group>
-      <group position={[-0.72, DESK, 0.95]}>
-        <Can at={[0, 0.13, 0]} top={0.11} bottom={0.1} h={0.26} color={C.paper} rough={0.3} />
-        <mesh position={[-0.13, 0.13, 0]}>
-          <torusGeometry args={[0.065, 0.018, 10, 24]} />
-          <Mat rough={0.3} />
-        </mesh>
-      </group>
+        <group position={[0, DESK, 0.56]}>
+          <Box at={[0, 0.03, 0]} size={[0.95, 0.05, 0.34]} color={C.steel} metal={0.6} rough={0.4} r={0.02} />
+          {[-0.09, 0, 0.09].map((z) => (
+            <Box key={z} at={[0, 0.06, z]} size={[0.86, 0.02, 0.07]} color={C.dark} rough={0.8} r={0.008} />
+          ))}
+        </group>
+        <group position={[-0.72, DESK, 0.95]}>
+          <Can at={[0, 0.13, 0]} top={0.11} bottom={0.1} h={0.26} color={C.paper} rough={0.3} />
+          <mesh position={[-0.13, 0.13, 0]}>
+            <torusGeometry args={[0.065, 0.018, 10, 24]} />
+            <Mat rough={0.3} />
+          </mesh>
+        </group>
+      </Baked>
       <Monitor key={step} at={[1.9, DESK, 0.35]} turn={-0.22} scale={0.68} draw={builder[step]} />
     </>
   );
 }
 
-export default function BuilderModel({ step, still, active, onLost }: { step: number; still: boolean; active: boolean; onLost: () => void }) {
+export default function BuilderModel({ step, ...state }: SceneState & { step: number }) {
+  const { still } = state;
   const during = { step, still };
   return (
-    <Stage still={still} active={active} onLost={onLost} width={6.7} height={4.6} look={2}>
+    <Stage {...state} width={6.7} height={4.6} look={2}>
       <Person step={step} still={still} />
       <Desk step={step} />
       <Server step={step} still={still} />
@@ -379,7 +415,20 @@ export default function BuilderModel({ step, still, active, onLost }: { step: nu
         <Box at={[0.07, 0.03, 0.07]} size={[0.36, 0.07, 0.03]} turn={[0, 0, 0.85]} color="#ffffff" r={0.014} />
       </During>
       {[0, 1, 2].map((i) => (
-        <During key={i} {...during} steps={[1]} at={([[-2.45, 3.05, 0.1], [-1.4, 3.2, 0.1], [-2, 3.95, 0]] as V3[])[i]}>
+        <During
+          key={i}
+          {...during}
+          steps={[1]}
+          at={
+            (
+              [
+                [-2.45, 3.05, 0.1],
+                [-1.4, 3.2, 0.1],
+                [-2, 3.95, 0],
+              ] as V3[]
+            )[i]
+          }
+        >
           <group scale={0.76}>
             <Box size={[1.25, 0.78, 0.05]} color="#ffffff" rough={0.5} />
             <Box at={[0, 0.3, 0.03]} size={[1.25, 0.16, 0.02]} color={i === 2 ? C.green : "#b9c9c1"} r={0.009} />

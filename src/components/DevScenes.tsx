@@ -27,7 +27,7 @@ export const StackScene = () => (
 
 /** Under the contact details. Wide screens only: on a phone the form comes next. */
 export const HelloScene = ({ sent }: { sent: boolean }) => (
-  <Scene3D slug="scene-hello" label="3D drawing of Kuralarasan waving hello" className="mt-8 hidden aspect-[16/9] overflow-hidden rounded-lg bg-[#dfe8e3] lg:block">
+  <Scene3D slug="scene-hello" fit="cover" label="3D drawing of Kuralarasan waving hello" className="mt-8 hidden aspect-[16/9] overflow-hidden rounded-lg bg-[#dfe8e3] lg:block">
     {(state) => <HelloModel sent={sent} {...state} />}
   </Scene3D>
 );

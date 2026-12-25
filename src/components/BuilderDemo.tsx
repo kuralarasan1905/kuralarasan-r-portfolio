@@ -25,6 +25,7 @@ export default function BuilderDemo() {
         <div ref={box}>
           <Scene3D
             slug="builder"
+            fit="cover"
             label="3D drawing of Kuralarasan at a desk, working through the four steps"
             className="aspect-[4/3] overflow-hidden rounded-lg bg-[#dfe8e3] lg:aspect-[3/2]"
           >

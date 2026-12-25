@@ -4,6 +4,8 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import type { SceneState } from "../Scene3D";
+import { Pace, Warm } from "./Performance";
 
 const FOV = 26;
 
@@ -43,10 +45,10 @@ function Camera({ still, width, height, look }: { still: boolean } & Frame) {
   return null;
 }
 
-type Props = { still: boolean; active: boolean; onLost: () => void; floor?: boolean; children: ReactNode } & Frame;
+type Props = SceneState & { floor?: boolean; children: ReactNode } & Frame;
 
 /** Light, floor and camera shared by every scene. */
-export default function Stage({ still, active, onLost, floor = true, children, ...frame }: Props) {
+export default function Stage({ still, active, onReady, onLost, floor = true, children, ...frame }: Props) {
   const [ready, setReady] = useState(false);
   // The example screens are drawn with the page font, so it has to be there first.
   useEffect(() => {
@@ -54,7 +56,7 @@ export default function Stage({ still, active, onLost, floor = true, children, .
   }, []);
   if (!ready) return null;
   return (
-    <Canvas shadows="soft" dpr={[1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: FOV }} onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onLost)}>
+    <Canvas shadows="percentage" dpr={[1, 1.5]} frameloop={active ? "always" : "never"} camera={{ fov: FOV }} onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onLost)}>
       <Studio />
       <Camera still={still} {...frame} />
       <ambientLight intensity={0.25} />
@@ -63,7 +65,7 @@ export default function Stage({ still, active, onLost, floor = true, children, .
         intensity={2.3}
         color="#fff6e8"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-7}
         shadow-camera-right={7}
         shadow-camera-top={6}
@@ -77,7 +79,11 @@ export default function Stage({ still, active, onLost, floor = true, children, .
           <shadowMaterial color="#10201b" opacity={0.24} />
         </mesh>
       )}
-      <Suspense fallback={null}>{children}</Suspense>
+      <Pace />
+      <Suspense fallback={null}>
+        {children}
+        <Warm onReady={onReady} />
+      </Suspense>
     </Canvas>
   );
 }

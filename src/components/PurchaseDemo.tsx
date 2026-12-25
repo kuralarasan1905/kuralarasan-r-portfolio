@@ -1,9 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
 import { Pause, Play } from "lucide-react";
-import SceneGuard from "./SceneGuard";
+import Scene3D from "./Scene3D";
 import { Button } from "./ui/button";
 import { useSteps } from "./useSteps";
 
@@ -20,15 +19,19 @@ const steps = [
 
 /** The six ProcureZen modules as a 3D line that one purchase travels along. */
 export default function PurchaseDemo({ caption }: { caption?: string }) {
-  const [lost, setLost] = useState(false);
-  const { step, pick, playing, toggle, still, box, inView } = useSteps(steps.length, 2800);
+  const { step, pick, playing, toggle, box } = useSteps(steps.length, 2800);
 
   return (
     <>
-      <div ref={box} aria-hidden="true" className="relative h-[38svh] min-h-72 lg:h-[42svh]">
-        <SceneGuard slug="procurezen" lost={lost}>
-          <PurchaseModel step={step} still={still} active={inView} onLost={() => setLost(true)} />
-        </SceneGuard>
+      <div ref={box}>
+        <Scene3D
+          slug="line-wide"
+          narrow="line-narrow"
+          label="A purchase moving along six stations, from vendor to invoice"
+          className="h-[38svh] min-h-72 lg:h-[42svh]"
+        >
+          {(state) => <PurchaseModel step={step} {...state} />}
+        </Scene3D>
       </div>
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">

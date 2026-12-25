@@ -4,6 +4,7 @@ import { useRef } from "react";
 import * as THREE from "three";
 import { Box, C, Can, Mat, useDrawing, useLoop, type Draw } from "./kit";
 import type { SceneState } from "../Scene3D";
+import { Baked } from "./Performance";
 import Stage from "./Stage";
 
 const SECONDS = 8;
@@ -27,12 +28,23 @@ function Gear({ at, size, speed, still, color }: { at: [number, number, number];
     if (ref.current) ref.current.rotation.y = time * speed;
   });
   return (
-    <group ref={ref} position={at}>
-      <Can top={size} h={0.16} color={color} metal={0.4} rough={0.4} />
-      <Can at={[0, 0.03, 0]} top={size * 0.35} h={0.17} color={C.paper} />
-      {Array.from({ length: 10 }, (_, i) => (
-        <Box key={i} at={[Math.cos(i * 0.628) * size, 0, Math.sin(i * 0.628) * size]} size={[size * 0.34, 0.16, size * 0.3]} turn={[0, -i * 0.628, 0]} color={color} metal={0.4} rough={0.4} r={0.02} />
-      ))}
+    <group ref={ref} userData={{ live: true }} position={at}>
+      <Baked>
+        <Can top={size} h={0.16} color={color} metal={0.4} rough={0.4} />
+        <Can at={[0, 0.03, 0]} top={size * 0.35} h={0.17} color={C.paper} />
+        {Array.from({ length: 10 }, (_, i) => (
+          <Box
+            key={i}
+            at={[Math.cos(i * 0.628) * size, 0, Math.sin(i * 0.628) * size]}
+            size={[size * 0.34, 0.16, size * 0.3]}
+            turn={[0, -i * 0.628, 0]}
+            color={color}
+            metal={0.4}
+            rough={0.4}
+            r={0.02}
+          />
+        ))}
+      </Baked>
     </group>
   );
 }
@@ -56,7 +68,9 @@ function Layer({ index, draw, still, children }: { index: number; draw: Draw; st
         <planeGeometry args={[2.9, 0.272]} />
         <meshBasicMaterial map={texture} transparent toneMapped={false} />
       </mesh>
-      <group position={[0, 0.24, 0]}>{children}</group>
+      <group position={[0, 0.24, 0]}>
+        <Baked>{children}</Baked>
+      </group>
     </group>
   );
 }
