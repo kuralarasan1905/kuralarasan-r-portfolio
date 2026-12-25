@@ -33,12 +33,12 @@ export default function AboutSection() {
     {
       icon: <Code className="h-8 w-8" />,
       title: "Full Stack Development",
-      description: "Expert in .NET Core, ASP.NET, and modern frontend frameworks",
+      description: "ASP.NET Core APIs with Angular and React frontends",
     },
     {
       icon: <Database className="h-8 w-8" />,
       title: "Database Design",
-      description: "Proficient in SQL Server, PostgreSQL, and database optimization",
+      description: "SQL Server, MySQL and PostgreSQL, including query optimization",
     },
     {
       icon: <Layers className="h-8 w-8" />,
@@ -65,7 +65,7 @@ export default function AboutSection() {
             <Card className="p-8">
               <p className="text-lg leading-relaxed text-muted-foreground mb-6">
                 I'm a passionate <span className="text-foreground font-semibold">.NET Full Stack Developer</span> based in Chennai, India, 
-                with over 3 years of professional experience in building scalable and efficient web applications. 
+                with 3.5 years of professional experience in building scalable and efficient web applications. 
                 My journey in software development has equipped me with a strong foundation in both backend and frontend technologies.
               </p>
               <p className="text-lg leading-relaxed text-muted-foreground">

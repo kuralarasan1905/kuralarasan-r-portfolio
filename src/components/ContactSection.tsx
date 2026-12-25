@@ -2,7 +2,7 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
-import { Mail, MapPin, Send, Loader2 } from "lucide-react";
+import { Mail, MapPin, Send } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -11,7 +11,6 @@ import { toast } from "sonner";
 export default function ContactSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.2 });
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -19,45 +18,18 @@ export default function ContactSection() {
     message: "",
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        toast.success("Message sent successfully! I'll get back to you soon.");
-
-        const mailtoLink = `mailto:kuralarasan1905@gmail.com?subject=${encodeURIComponent(
-          formData.subject
-        )}&body=${encodeURIComponent(
-          `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
-        )}`;
-        window.open(mailtoLink, "_self");
-
-        setFormData({ name: "", email: "", subject: "", message: "" });
-      } else {
-        toast.error(data.error || "Failed to send message. Please try again.");
-      }
-    } catch {
-      const mailtoLink = `mailto:kuralarasan1905@gmail.com?subject=${encodeURIComponent(
-        formData.subject
-      )}&body=${encodeURIComponent(
-        `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
-      )}`;
-      window.open(mailtoLink, "_self");
-      toast.success("Opening your email client...");
-      setFormData({ name: "", email: "", subject: "", message: "" });
-    } finally {
-      setIsSubmitting(false);
-    }
+    const subject = encodeURIComponent(formData.subject);
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
+    );
+    window.location.href = `mailto:kuralarasan1905@gmail.com?subject=${subject}&body=${body}`;
+    // The visitor still has to press send, and may have no email app at all.
+    toast.info("Your email app should open now. Press send there to reach me.", {
+      description: "Nothing opened? Write to kuralarasan1905@gmail.com",
+      duration: 10000,
+    });
   };
 
   const handleChange = (
@@ -212,20 +184,10 @@ export default function ContactSection() {
 
               <Button
                 type="submit"
-                disabled={isSubmitting}
                 className="w-full text-lg py-6 group"
               >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    Sending...
-                  </>
-                ) : (
-                  <>
-                    <Send className="mr-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                    Send Message
-                  </>
-                )}
+                <Send className="mr-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                Open in Email App
               </Button>
             </form>
           </motion.div>

@@ -27,7 +27,7 @@ const certifications = [
     description: "Course completed in Besant technologies",
   },
   {
-    title: "AWS Certified Cloud Practitioner Exam",
+    title: "AWS Cloud Practitioner (course)",
     institution: "GeeksforGeeks",
     description: "Course completed in GeeksforGeeks",
   },

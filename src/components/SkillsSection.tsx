@@ -1,71 +1,58 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion } from "framer-motion";
 
 const skillCategories = [
-  {
-    title: "Frontend",
-    skills: ["Angular", "HTML", "CSS", "TypeScript", "Responsive Design"],
-  },
+  { title: "Languages", skills: ["C#", "Python", "TypeScript", "JavaScript", "SQL", "HTML5", "CSS3"] },
   {
     title: "Backend",
-    skills: ["ASP.NET Core", "Entity Framework", "RESTful API", "SignalR", "MediatR"],
+    skills: ["ASP.NET Core", "Web API", "RESTful APIs", "Entity Framework Core", "LINQ", "MediatR", "SignalR", "FastAPI", "Microservices", "API Gateway"],
   },
   {
-    title: "Database",
-    skills: ["SQL Server", "SSMS", "Database Management", "Data Migration"],
+    title: "Frontend & Mobile",
+    skills: ["Angular", "React", "Next.js", "Bootstrap", "Tailwind CSS", "Responsive Web Design", "Flutter", "Riverpod"],
   },
   {
-    title: "Cloud & Tools",
-    skills: ["Azure", "AWS", "Git", "Github", "Windows"],
+    title: "Databases",
+    skills: ["SQL Server", "MySQL", "PostgreSQL", "Firebase", "SQLAlchemy", "Alembic", "Stored Procedures", "Query Optimization", "Data Migration"],
   },
   {
-    title: "Other Skills",
-    skills: ["Unit Testing", "Analyzing Data", "Microsoft Excel", "MS Word", "Python"],
+    title: "Architecture & Practices",
+    skills: ["Clean Architecture", "OOP", "Design Patterns", "Dependency Injection", "Unit Testing", "Agile/Scrum", "SDLC"],
   },
+  {
+    title: "Security & Integrations",
+    skills: ["JWT Authentication", "Role-Based Access Control", "Razorpay", "LiveKit", "WebSockets", "Firebase Cloud Messaging", "Google Maps API"],
+  },
+  { title: "Cloud & DevOps", skills: ["Azure", "AWS", "DigitalOcean", "Docker", "Nginx", "Caddy", "Git", "GitHub"] },
 ];
 
 export default function SkillsSection() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.2 });
-
   return (
-    <section id="skills" className="py-20 relative" ref={ref}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">Skills</h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-primary to-blue-600 mx-auto"></div>
-        </motion.div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {skillCategories.map((category, index) => (
+    <section id="skills" className="py-20 relative">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 className="text-4xl md:text-5xl font-bold mb-12 text-center">Skills</h2>
+        <dl className="divide-y divide-border border-y border-border">
+          {skillCategories.map((category) => (
             <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 50, scale: 0.9 }}
-              animate={isInView ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 50, scale: 0.9 }}
-              transition={{ duration: 0.6, delay: 0.1 + index * 0.1 }}
-              className="bg-card border border-border rounded-lg p-6 hover:border-primary transition-all duration-300 hover:shadow-lg hover:scale-105"
+              key={category.title}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.4 }}
+              className="grid md:grid-cols-[14rem_1fr] gap-3 md:gap-8 py-6"
             >
-              <h3 className="text-xl font-bold mb-4 text-primary">{category.title}</h3>
-              <div className="flex flex-wrap gap-2">
-                {category.skills.map((skill, idx) => (
-                  <span
-                    key={idx}
-                    className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium hover:bg-primary/20 transition-colors"
-                  >
+              <dt className="text-lg font-bold">{category.title}</dt>
+              <dd className="flex flex-wrap gap-2">
+                {category.skills.map((skill) => (
+                  <span key={skill} className="px-3 py-1 bg-primary/10 rounded-full text-sm font-medium">
                     {skill}
                   </span>
                 ))}
-              </div>
+              </dd>
             </motion.div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   );

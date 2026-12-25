@@ -8,7 +8,7 @@ import { ThemeProvider } from "next-themes";
 
 export const metadata: Metadata = {
   title: "Kuralarasan R - .NET Full Stack Developer",
-  description: ".NET Full Stack Developer with 3 years of experience building scalable web applications using ASP.NET Core, Angular, SQL Server, Firebase, and AWS.",
+  description: ".NET Full Stack Developer with 3.5 years of experience building web applications using ASP.NET Core, Angular and SQL Server.",
 };
 
 export default function RootLayout({

@@ -1,95 +1,90 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import { Briefcase, Calendar, MapPin } from "lucide-react";
+import { motion } from "framer-motion";
 
 const experiences = [
   {
-    title: ".Net Full Stack Developer",
-    company: "BridgeLabz Solutions Pvt Ltd",
-    location: "Chennai, India",
-    period: "02/2025 - Present",
-    description: "BridgeLabz Solutions is a company focused on full stack development and deployment of real-time projects.",
-    responsibilities: [
-      "Developed and deployed ASP.NET Core backend APIs following clean architecture principles (MediatR, Repository, Services)",
-      "Integrated Angular frontend with RESTful APIs for a seamless and scalable user experience",
-      "Implemented real-time result tracking and analytics using SignalR with chart visualizations",
-      "Designed and optimized database schema and queries to improve performance and scalability",
-      "Built role-based authentication and dashboards for secure access and data visualization",
+    title: "Full Stack Developer",
+    company: "Freelance",
+    period: "Aug 2025 - Present",
+    points: [
+      "Delivered 4 client projects for Demrich Enterprises Pvt. Ltd. and Content Vision, part-time alongside full-time employment",
+      "Owned requirements, development, deployment and support",
     ],
+    tech: ["FastAPI", "Next.js", "Flutter", "ASP.NET Core", "Angular", "DigitalOcean"],
   },
   {
-    title: ".Net Full Stack Developer",
-    company: "QuickZeal Solution Pvt Ltd",
-    location: "Chennai, Tamil Nadu",
-    period: "06/2023 - 12/2024",
-    description: "A software company specializing in full stack development solutions.",
-    responsibilities: [
-      "Developed and maintained dynamic web applications using ASP.Net, Angular, SQL, HTML, and CSS",
-      "Designed and implemented RESTful APIs for seamless communication between front-end and back-end systems",
-      "Participated in the full software development life cycle (SDLC)",
-      "Utilized Entity Framework for database management, performing CRUD operations",
-      "Led the migration of data and functionality from a legacy system to the new ASP.Net Core framework",
-      "Updated front-end components using Angular, HTML, and CSS to improve user interface responsiveness",
+    title: ".NET Full Stack Developer",
+    company: "Krya Solutions Pvt. Ltd.",
+    period: "May 2026 - Dec 2026",
+    points: [
+      "Developed core features of ProcureZen, an enterprise Procure-to-Pay platform for internal procurement teams",
+      "Delivered 6 end-to-end modules: Vendor Management, Purchase Requisition, Purchase Order, Approval Workflow, GRN and Invoice Management",
+      "Optimized SQL queries and stored procedures to improve API response times across the platform",
     ],
+    tech: ["ASP.NET Core", "Angular", "MySQL", "Microservices"],
+  },
+  {
+    title: ".NET Full Stack Developer",
+    company: "BridgeLabz Solutions Pvt. Ltd.",
+    period: "Feb 2025 - May 2026",
+    points: [
+      "Designed ASP.NET Core Web APIs using clean architecture (MediatR, Repository and Service layers)",
+      "Engineered real-time result tracking and analytics dashboards with SignalR, replacing manual reporting",
+      "Delivered 2 client applications end to end: a Python/React POS system and an Angular/Firebase catering platform",
+      "Reduced production incidents through debugging and performance troubleshooting across frontend and backend",
+    ],
+    tech: ["ASP.NET Core", "SignalR", "Angular", "Python", "React", "Firebase"],
+  },
+  {
+    title: "Junior Web Developer",
+    company: "QuickZeal Solutions Pvt. Ltd.",
+    period: "Jun 2023 - Dec 2024",
+    points: [
+      "Developed and maintained web application modules supporting day-to-day business operations",
+      "Migrated legacy system data and functionality to ASP.NET Core with full data integrity",
+      "Automated CRUD operations with Entity Framework and resolved production issues",
+    ],
+    tech: ["ASP.NET", "Angular", "SQL Server", "Entity Framework"],
   },
 ];
 
 export default function ExperienceSection() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.2 });
-
   return (
-    <section id="experience" className="py-20 relative" ref={ref}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">Experience</h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-primary to-blue-600 mx-auto"></div>
-        </motion.div>
-
-        <div className="space-y-8">
-          {experiences.map((exp, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
-              animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
-              transition={{ duration: 0.6, delay: 0.2 + index * 0.1 }}
-              className="bg-card border border-border rounded-lg p-6 hover:border-primary transition-all duration-300 hover:shadow-lg"
+    <section id="experience" className="py-20 relative">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 className="text-4xl md:text-5xl font-bold mb-12 text-center">Experience</h2>
+        <ol className="relative border-l border-border ml-2 space-y-12">
+          {experiences.map((exp) => (
+            <motion.li
+              key={exp.company}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5 }}
+              className="relative pl-8"
             >
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-4">
-                <div>
-                  <h3 className="text-2xl font-bold mb-2">{exp.title}</h3>
-                  <p className="text-xl text-primary font-semibold mb-2">{exp.company}</p>
-                  <p className="text-muted-foreground mb-2">{exp.description}</p>
-                </div>
-                <div className="flex flex-col gap-2 md:text-right mt-2 md:mt-0">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Calendar className="h-4 w-4" />
-                    <span className="text-sm">{exp.period}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <MapPin className="h-4 w-4" />
-                    <span className="text-sm">{exp.location}</span>
-                  </div>
-                </div>
+              <span className="absolute -left-[7px] top-2 h-3.5 w-3.5 rounded-full bg-blue-500 ring-4 ring-background" />
+              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-4">
+                <h3 className="text-xl md:text-2xl font-bold">{exp.company}</h3>
+                <p className="text-sm text-muted-foreground whitespace-nowrap">{exp.period}</p>
               </div>
-              <ul className="space-y-2 mt-4">
-                {exp.responsibilities.map((responsibility, idx) => (
-                  <li key={idx} className="flex gap-3 text-muted-foreground">
-                    <Briefcase className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span>{responsibility}</span>
+              <p className="font-medium mb-3">{exp.title}, Chennai</p>
+              <ul className="list-disc pl-5 space-y-1.5 text-muted-foreground marker:text-blue-500">
+                {exp.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+              <ul className="flex flex-wrap gap-2 mt-4" aria-label="Technologies">
+                {exp.tech.map((tech) => (
+                  <li key={tech} className="px-3 py-1 bg-primary/10 rounded-full text-xs font-medium">
+                    {tech}
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </motion.li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );

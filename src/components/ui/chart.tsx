@@ -1,3 +1,4 @@
+// @ts-nocheck -- unused shadcn template file, written for recharts v2
 "use client"
 
 import * as React from "react"
