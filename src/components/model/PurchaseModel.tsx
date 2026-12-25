@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
@@ -236,11 +236,9 @@ function Camera({ step, still }: { step: number; still: boolean }) {
 
 const stations = [Vendor, Requisition, Approval, PurchaseOrder, GoodsReceipt, Invoice];
 
-export default function PurchaseModel({ step, still, active }: { step: number; still: boolean; active: boolean }) {
-  const [supported] = useState(() => !!document.createElement("canvas").getContext("webgl2"));
-  if (!supported) return null;
+export default function PurchaseModel({ step, still, active, onLost }: { step: number; still: boolean; active: boolean; onLost: () => void }) {
   return (
-    <Canvas shadows="soft" flat dpr={[1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 24, position: [0, 8, 18] }}>
+    <Canvas shadows="soft" flat dpr={[1, 1.75]} frameloop={active ? "always" : "never"} camera={{ fov: 24, position: [0, 8, 18] }} onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onLost)}>
       <Camera step={step} still={still} />
       <ambientLight intensity={1.55} />
       <directionalLight

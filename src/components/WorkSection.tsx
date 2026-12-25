@@ -1,17 +1,33 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import SystemDrawing from "./SystemDrawing";
-import { projects } from "./projects";
+import { ArrowUpRight } from "lucide-react";
+import { projects, type Project } from "./projects";
 import { Button } from "./ui/button";
 
 const main = projects.slice(0, 3);
 const others = projects.slice(3);
 
+/** A still from the project's 3D scene. The heading next to it is the link people read. */
+function Picture({ project, sizes }: { project: Project; sizes: string }) {
+  return (
+    <Link href={`/work/${project.slug}`} tabIndex={-1} aria-hidden="true" className="block overflow-hidden rounded-lg bg-background">
+      <Image
+        src={`/work/${project.slug}.jpg`}
+        alt=""
+        width={1440}
+        height={810}
+        sizes={sizes}
+        className="h-auto w-full transition-transform duration-500 ease-out hover:scale-[1.03] motion-reduce:transition-none"
+      />
+    </Link>
+  );
+}
+
 export default function WorkSection() {
   return (
     <section id="work" className="bg-white py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <h2 className="max-w-3xl text-4xl leading-[1.05] lg:text-6xl">Three systems, and how each one is put together</h2>
+        <h2 className="max-w-3xl text-4xl leading-[1.05] lg:text-6xl">Three systems I have built for real businesses</h2>
 
         <div className="mt-14 space-y-20 lg:mt-20 lg:space-y-28">
           {main.map((p) => (
@@ -47,29 +63,23 @@ export default function WorkSection() {
                   )}
                 </div>
               </div>
-              <Link href={`/work/${p.slug}`} tabIndex={-1} aria-hidden="true" className="block">
-                <SystemDrawing name={p.name} system={p.system} />
-              </Link>
+              <Picture project={p} sizes="(min-width: 1024px) 50vw, 100vw" />
             </article>
           ))}
         </div>
 
         <h3 className="mt-24 text-3xl lg:mt-32 lg:text-4xl">Five more delivered</h3>
-        <ul className="mt-8 border-b border-border">
-          {others.map((p) => (
-            <li key={p.slug} className="border-t border-border">
-              <Link
-                href={`/work/${p.slug}`}
-                className="group grid grid-cols-[1fr_auto] items-center gap-x-8 gap-y-1 py-5 transition-colors hover:bg-background lg:grid-cols-[1.1fr_1.9fr_1fr_auto] lg:px-4"
-              >
-                <h4 className="text-lg font-semibold">{p.name}</h4>
-                <p className="col-start-1 text-pretty lg:col-start-auto">{p.what}</p>
-                <p className="col-start-1 text-muted-foreground lg:col-start-auto">{p.client}</p>
-                <ArrowRight
-                  aria-hidden="true"
-                  className="col-start-2 row-span-3 row-start-1 size-5 text-primary transition-transform group-hover:translate-x-1 motion-reduce:transition-none lg:col-start-auto lg:row-span-1"
-                />
-              </Link>
+        <ul className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-6">
+          {others.map((p, i) => (
+            <li key={p.slug} className={`group relative ${i < 2 ? "lg:col-span-3" : "lg:col-span-2"}`}>
+              <Picture project={p} sizes="(min-width: 640px) 50vw, 100vw" />
+              <h4 className="mt-4 text-2xl font-semibold tracking-tight">
+                <Link href={`/work/${p.slug}`} className="underline-offset-4 group-hover:underline after:absolute after:inset-0">
+                  {p.name}
+                </Link>
+              </h4>
+              <p className="mt-1 text-pretty">{p.what}</p>
+              <p className="text-muted-foreground">{p.client}</p>
             </li>
           ))}
         </ul>

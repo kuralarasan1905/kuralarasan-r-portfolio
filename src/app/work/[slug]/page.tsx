@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import PurchaseDemo from "@/components/PurchaseDemo";
+import ProjectScene from "@/components/ProjectScene";
 import SystemDrawing from "@/components/SystemDrawing";
 import { projects } from "@/components/projects";
 import { Button } from "@/components/ui/button";
@@ -81,11 +82,13 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         </div>
 
-        {project.model && (
-          <div className="mt-6">
+        <div className="mt-6">
+          {project.slug === "procurezen" ? (
             <PurchaseDemo />
-          </div>
-        )}
+          ) : (
+            <ProjectScene slug={project.slug} name={project.name} caption={project.scene} />
+          )}
+        </div>
 
         {project.shots && (
           <div className={`${wrap} mt-16 space-y-6`}>

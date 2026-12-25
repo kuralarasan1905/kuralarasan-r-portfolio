@@ -1,7 +1,17 @@
 import type { System } from "./SystemDrawing";
 
+type Slug =
+  | "procurezen"
+  | "hukkup"
+  | "swaglio"
+  | "gift-house-corporate"
+  | "billing-software"
+  | "quicklinic"
+  | "vp-caterers"
+  | "green-data-manager";
+
 export type Project = {
-  slug: string;
+  slug: Slug;
   name: string;
   what: string;
   client: string;
@@ -19,8 +29,8 @@ export type Project = {
   site?: { url: string; label: string };
   /** Real screens, from public/work. Leave out until there are some. */
   shots?: { src: string; alt: string }[];
-  /** Shows the 3D purchase model on the project's page. */
-  model?: boolean;
+  /** What the project's 3D scene shows. Its still picture is public/work/<slug>.jpg. */
+  scene: string;
 };
 
 export const projects: Project[] = [
@@ -50,10 +60,11 @@ export const projects: Project[] = [
       services: ["Six modules", "Microservices"],
       data: "MySQL",
     },
-    model: true,
+    scene: "A purchase passes the approval checkpoint",
   },
   {
     slug: "hukkup",
+    scene: "One community on the website, in the admin console and on the phone.",
     name: "Hukkup",
     what: "Social discovery platform",
     client: "Demrich Enterprises",
@@ -85,6 +96,7 @@ export const projects: Project[] = [
   },
   {
     slug: "swaglio",
+    scene: "The gift box opens and suggests three gifts to choose from.",
     name: "Swaglio",
     what: "Corporate gifting platform",
     client: "Content Vision",
@@ -112,6 +124,7 @@ export const projects: Project[] = [
   },
   {
     slug: "gift-house-corporate",
+    scene: "A gift leaves the shelf and goes into a company's order.",
     name: "Gift House Corporate",
     what: "Gifting shop with catalog, orders and client workflows",
     client: "Content Vision",
@@ -134,6 +147,7 @@ export const projects: Project[] = [
   },
   {
     slug: "billing-software",
+    scene: "Goods are scanned, the receipt prints and the payment arrives.",
     name: "Billing Software",
     what: "Point of sale, inventory and sales reports, with Razorpay payments",
     client: "BridgeLabz Solutions",
@@ -157,6 +171,7 @@ export const projects: Project[] = [
   },
   {
     slug: "quicklinic",
+    scene: "A patient books, the day is taken and the clinic gets an email.",
     name: "QuickLinic",
     what: "Clinic website with appointment booking and email alerts",
     client: "Demrich Enterprises",
@@ -177,6 +192,7 @@ export const projects: Project[] = [
   },
   {
     slug: "vp-caterers",
+    scene: "Every dish and every event booking, ready to serve.",
     name: "VP Caterers",
     what: "Event bookings, customer reviews and an admin dashboard",
     client: "BridgeLabz Solutions",
@@ -199,6 +215,7 @@ export const projects: Project[] = [
   },
   {
     slug: "green-data-manager",
+    scene: "Readings from the plant are measured and checked against the limits.",
     name: "Green Data Manager",
     what: "Compliance monitoring, environmental metrics and regulatory reports",
     client: "QuickZeal Solutions",

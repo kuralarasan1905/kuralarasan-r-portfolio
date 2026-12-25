@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
+import SceneGuard from "./SceneGuard";
 import { Button } from "./ui/button";
 
 const PurchaseModel = dynamic(() => import("./model/PurchaseModel"), { ssr: false });
@@ -21,6 +22,7 @@ const steps = [
 export default function PurchaseDemo({ caption }: { caption?: string }) {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const [lost, setLost] = useState(false);
   const still = !!useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   const inView = useInView(box);
@@ -34,8 +36,10 @@ export default function PurchaseDemo({ caption }: { caption?: string }) {
 
   return (
     <>
-      <div ref={box} aria-hidden="true" className="h-[38svh] min-h-72 lg:h-[42svh]">
-        <PurchaseModel step={step} still={still} active={inView} />
+      <div ref={box} aria-hidden="true" className="relative h-[38svh] min-h-72 lg:h-[42svh]">
+        <SceneGuard slug="procurezen" lost={lost}>
+          <PurchaseModel step={step} still={still} active={inView} onLost={() => setLost(true)} />
+        </SceneGuard>
       </div>
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -63,17 +67,15 @@ export default function PurchaseDemo({ caption }: { caption?: string }) {
             <p className="min-h-14 text-xl text-pretty sm:min-h-0">{steps[step][1]}</p>
             {caption && <p className="mt-2 max-w-3xl text-muted-foreground text-pretty">{caption}</p>}
           </div>
-          {!still && (
-            <Button
-              variant="outline"
-              size="icon"
-              className="shrink-0 bg-transparent"
-              aria-label={playing ? "Pause the model" : "Play the model"}
-              onClick={() => setPlaying(!playing)}
-            >
-              {playing ? <Pause /> : <Play />}
-            </Button>
-          )}
+          <Button
+            variant="outline"
+            size="icon"
+            className="shrink-0 bg-transparent motion-reduce:hidden"
+            aria-label={playing ? "Pause the model" : "Play the model"}
+            onClick={() => setPlaying(!playing)}
+          >
+            {playing ? <Pause /> : <Play />}
+          </Button>
         </div>
       </div>
     </>
