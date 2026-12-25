@@ -14,7 +14,7 @@ export default function JobMatch() {
   };
   return (
     <div className="self-start rounded-lg bg-white p-6 sm:p-8">
-      <h3 className="text-2xl">Hiring for a role?</h3>
+      <h2 className="text-2xl">Check your job post</h2>
       <p className="mt-2 text-muted-foreground text-pretty">
         Paste the job post to see which of its skills are on my resume. It stays in your browser.
       </p>

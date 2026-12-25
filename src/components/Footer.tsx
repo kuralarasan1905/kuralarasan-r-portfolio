@@ -1,6 +1,7 @@
 const links = [
   ["LinkedIn", "https://www.linkedin.com/in/kuralarasan-r-45a1271ab"],
   ["GitHub", "https://github.com/kuralarasan1905"],
+  ["For recruiters", "/hire"],
   ["Download CV", "/resume.pdf"],
 ];
 

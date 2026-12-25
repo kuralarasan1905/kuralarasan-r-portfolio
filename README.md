@@ -35,6 +35,11 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## Pages
+
+`/` for clients, `/hire` for recruiters, `/work/<slug>` for each project in `src/components/projects.ts`. The picture shown
+when the link is shared is `public/share.jpg`. If the site address changes, change it in `src/lib/site.ts`.
+
 ## Contact form
 
 Messages go through FormSubmit (formsubmit.co) to the address in `src/components/ContactSection.tsx`. There is no key.

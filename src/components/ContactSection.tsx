@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { MessageCircle } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 
 const EMAIL = "kuralarasan1905@gmail.com";
+const WHATSAPP = "https://wa.me/916379721402";
 const reasons = ["New software for my business", "Improve software we already have", "A full-time role", "Something else"];
 
 type Status = { state: "idle" | "sending" | "sent" } | { state: "failed"; mailto: string };
@@ -48,7 +50,18 @@ export default function ContactSection() {
           <a href={`mailto:${EMAIL}`} className="mt-8 inline-block text-xl font-semibold text-primary underline underline-offset-4">
             {EMAIL}
           </a>
-          <p className="mt-2 text-muted-foreground">Chennai, Tamil Nadu, India</p>
+          <p className="mt-2">
+            <a
+              href={WHATSAPP}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-xl font-semibold text-primary underline underline-offset-4"
+            >
+              <MessageCircle className="size-5" aria-hidden="true" />
+              WhatsApp +91 63797 21402
+            </a>
+          </p>
+          <p className="mt-4 text-muted-foreground">Chennai, Tamil Nadu, India</p>
         </div>
 
         <div aria-live="polite">

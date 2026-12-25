@@ -14,6 +14,7 @@ export type Project = {
   slug: Slug;
   name: string;
   what: string;
+  /** The freelance client, or the company I was employed by. */
   client: string;
   period: string;
   role: string;

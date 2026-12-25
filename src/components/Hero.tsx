@@ -19,6 +19,7 @@ export default function Hero() {
               <a href="#work">See the work</a>
             </Button>
           </div>
+          <p className="mt-6 font-medium">3.5 years, eight applications, based in Chennai</p>
         </div>
       </div>
 

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = projects.find((p) => p.slug === slug);
   if (!project) return {};
   const title = `${project.name}: ${project.what} | Kuralarasan R`;
-  return { title, description: project.need, openGraph: { title, description: project.need } };
+  return { title, description: project.need, openGraph: { title, description: project.need, images: `/work/${slug}.jpg` } };
 }
 
 const wrap = "mx-auto max-w-7xl px-5 sm:px-8 lg:px-10";
@@ -33,7 +33,7 @@ export default async function ProjectPage({ params }: Props) {
   const project = projects[index];
   const next = projects[(index + 1) % projects.length];
   const facts = [
-    ["Client", project.client],
+    [project.role.startsWith("Freelance") ? "Client" : "Company", project.client],
     ["When", project.period],
     ["My role", project.role],
     ["Built with", project.stack],
