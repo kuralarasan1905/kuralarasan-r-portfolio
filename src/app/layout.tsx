@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import ErrorReporter from "@/components/ErrorReporter";
-import { Toaster } from "@/components/ui/sonner";
 import { Schibsted_Grotesk } from "next/font/google";
 
 const body = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-body" });
@@ -26,7 +25,6 @@ export default function RootLayout({
       <body className="antialiased">
           <ErrorReporter />
           {children}
-          <Toaster theme="light" />
       </body>
     </html>
   );

@@ -34,3 +34,10 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Contact form
+
+Messages go through `src/app/api/contact/route.ts` to Resend, then to the address in `src/components/contact.ts`.
+Set `RESEND_API_KEY` in the Vercel project's environment variables, then redeploy. Without it, visitors are told the
+message was not sent and are offered their own email app. Until a domain is verified in Resend, it only delivers to the
+address the Resend account was created with.
