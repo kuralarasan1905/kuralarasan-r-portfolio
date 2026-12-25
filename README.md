@@ -37,7 +37,6 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Contact form
 
-Messages go through `src/app/api/contact/route.ts` to Resend, then to the address in `src/components/contact.ts`.
-Set `RESEND_API_KEY` in the Vercel project's environment variables, then redeploy. Without it, visitors are told the
-message was not sent and are offered their own email app. Until a domain is verified in Resend, it only delivers to the
-address the Resend account was created with.
+Messages go through FormSubmit (formsubmit.co) to the address in `src/components/ContactSection.tsx`. There is no key.
+The first message from a new web address sends that inbox a confirmation link. Until it is clicked, visitors are told
+their message was not sent and are offered their own email app. FormSubmit keeps submissions for 30 days.

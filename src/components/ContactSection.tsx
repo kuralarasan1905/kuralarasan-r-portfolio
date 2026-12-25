@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { EMAIL, limits, reasons } from "./contact";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 
-type Status = { state: "idle" | "sending" | "sent" } | { state: "failed"; error: string; mailto: string };
+const EMAIL = "kuralarasan1905@gmail.com";
+const reasons = ["New software for my business", "Improve software we already have", "A full-time role", "Something else"];
+
+type Status = { state: "idle" | "sending" | "sent" } | { state: "failed"; mailto: string };
 
 const field = "mt-2 h-12 border-input bg-white text-base";
 
@@ -17,21 +19,22 @@ export default function ContactSection() {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setStatus({ state: "sending" });
-    let error = "Your message was not sent.";
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ ...data, _subject: `${data.reason}: ${data.name}`, _replyto: data.email, _template: "table" }),
+        signal: AbortSignal.timeout(20_000),
       });
-      if (response.ok) return setStatus({ state: "sent" });
-      error = (await response.json()).error ?? error;
+      // It can answer 200 and still refuse, so only its own "success" counts.
+      const answer = await response.json();
+      if (response.ok && String(answer.success) === "true") return setStatus({ state: "sent" });
     } catch {
-      // No connection, or an answer that is not JSON: the message below covers both.
+      // No connection, too slow, or an answer that is not JSON: handled the same way below.
     }
     // The form keeps what they typed, and the link carries it into their own email app.
     const mailto = `mailto:${EMAIL}?subject=${encodeURIComponent(`${data.reason}: ${data.name}`)}&body=${encodeURIComponent(data.message)}`;
-    setStatus({ state: "failed", error, mailto });
+    setStatus({ state: "failed", mailto });
   };
 
   return (
@@ -64,13 +67,13 @@ export default function ContactSection() {
                   <label htmlFor="name" className="font-medium">
                     Your name
                   </label>
-                  <Input id="name" name="name" required maxLength={limits.name} autoComplete="name" className={field} />
+                  <Input id="name" name="name" required maxLength={100} autoComplete="name" className={field} />
                 </div>
                 <div>
                   <label htmlFor="email" className="font-medium">
                     Your email
                   </label>
-                  <Input id="email" name="email" type="email" required maxLength={limits.email} autoComplete="email" className={field} />
+                  <Input id="email" name="email" type="email" required maxLength={200} autoComplete="email" className={field} />
                 </div>
               </div>
               <div>
@@ -87,15 +90,15 @@ export default function ContactSection() {
                 <label htmlFor="message" className="font-medium">
                   About the work
                 </label>
-                <Textarea id="message" name="message" required maxLength={limits.message} className={`${field} min-h-36`} />
+                <Textarea id="message" name="message" required maxLength={5000} className={`${field} min-h-36`} />
               </div>
               <div className="hidden" aria-hidden="true">
-                <label htmlFor="website">Leave this empty</label>
-                <input id="website" name="website" tabIndex={-1} autoComplete="off" />
+                <label htmlFor="_honey">Leave this empty</label>
+                <input id="_honey" name="_honey" tabIndex={-1} autoComplete="off" />
               </div>
               {status.state === "failed" && (
                 <p className="rounded-lg bg-[#fbe9e3] p-4 text-[#7a2a12]">
-                  {status.error} What you wrote is still here. You can try again, or{" "}
+                  Your message was not sent. What you wrote is still here. You can try again, or{" "}
                   <a href={status.mailto} className="font-semibold underline underline-offset-4">
                     send it from your own email
                   </a>
@@ -106,7 +109,7 @@ export default function ContactSection() {
                 {status.state === "sending" ? "Sending" : "Send message"}
               </Button>
               <p className="text-muted-foreground text-pretty">
-                Your details are used only to reply to you. The message is delivered by an email service called Resend.
+                Your details are used only to reply to you. The message is delivered by a form service called FormSubmit.
               </p>
             </form>
           )}
