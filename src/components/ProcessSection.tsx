@@ -1,11 +1,5 @@
 import Image from "next/image";
-
-const steps = [
-  ["Requirements", "You explain the work in your own words. I write down what the software must do, and we agree on it before I build."],
-  ["Development", "You see working screens as they are ready. Sign-in and access by role are built in from the start."],
-  ["Deployment", "I put it on a live server with Docker and Nginx, on DigitalOcean or the cloud you already use."],
-  ["Support", "I stay after launch: I fix what breaks, tune what is slow and add what you need next."],
-];
+import BuilderDemo from "./BuilderDemo";
 
 export default function ProcessSection() {
   return (
@@ -32,14 +26,7 @@ export default function ProcessSection() {
             className="h-auto w-64 rounded-lg lg:w-80"
           />
         </div>
-        <ol className="mt-14 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map(([name, text]) => (
-            <li key={name} className="border-t border-white/30 pt-5">
-              <h3 className="text-2xl">{name}</h3>
-              <p className="mt-3 text-white/80 text-pretty">{text}</p>
-            </li>
-          ))}
-        </ol>
+        <BuilderDemo />
       </div>
     </section>
   );

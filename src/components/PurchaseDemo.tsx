@@ -1,11 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
-import { useInView, useReducedMotion } from "framer-motion";
+import { useState } from "react";
 import { Pause, Play } from "lucide-react";
 import SceneGuard from "./SceneGuard";
 import { Button } from "./ui/button";
+import { useSteps } from "./useSteps";
 
 const PurchaseModel = dynamic(() => import("./model/PurchaseModel"), { ssr: false });
 
@@ -20,19 +20,8 @@ const steps = [
 
 /** The six ProcureZen modules as a 3D line that one purchase travels along. */
 export default function PurchaseDemo({ caption }: { caption?: string }) {
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(true);
   const [lost, setLost] = useState(false);
-  const still = !!useReducedMotion();
-  const box = useRef<HTMLDivElement>(null);
-  const inView = useInView(box);
-  const running = playing && inView && !still;
-
-  useEffect(() => {
-    if (!running) return;
-    const timer = setInterval(() => setStep((s) => (s + 1) % steps.length), 2800);
-    return () => clearInterval(timer);
-  }, [running]);
+  const { step, pick, playing, toggle, still, box, inView } = useSteps(steps.length, 2800);
 
   return (
     <>
@@ -49,10 +38,7 @@ export default function PurchaseDemo({ caption }: { caption?: string }) {
               <button
                 type="button"
                 aria-current={i === step ? "step" : undefined}
-                onClick={() => {
-                  setStep(i);
-                  setPlaying(false);
-                }}
+                onClick={() => pick(i)}
                 className={`w-full border-t-2 py-3 text-left font-medium transition-colors ${
                   i === step ? "border-primary text-primary" : "border-border text-muted-foreground hover:text-foreground"
                 }`}
@@ -72,7 +58,7 @@ export default function PurchaseDemo({ caption }: { caption?: string }) {
             size="icon"
             className="shrink-0 bg-transparent motion-reduce:hidden"
             aria-label={playing ? "Pause the model" : "Play the model"}
-            onClick={() => setPlaying(!playing)}
+            onClick={toggle}
           >
             {playing ? <Pause /> : <Play />}
           </Button>

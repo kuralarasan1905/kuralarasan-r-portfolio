@@ -67,6 +67,34 @@ export const orders = table("Gift orders", [
   ["Team mugs", "New", false],
 ]);
 
+/** What the builder's monitor shows at each of the four steps. */
+export const builder = [
+  table("What we agreed", [
+    ["Take orders online", "Agreed", true],
+    ["Owner sees every sale", "Agreed", true],
+    ["Staff see their own work", "Agreed", true],
+    ["Monthly report", "Discussing", false],
+  ]),
+  table("Working screens", [
+    ["Sign in", "Ready", true],
+    ["Orders", "Ready", true],
+    ["Stock", "Ready", true],
+    ["Monthly report", "Building", false],
+  ]),
+  table("Going live", [
+    ["Tests", "Passed", true],
+    ["Server", "Running", true],
+    ["Secure address", "Working", true],
+    ["Your site", "Live", true],
+  ]),
+  table("After launch", [
+    ["Slow report", "Fixed", true],
+    ["Question from staff", "Answered", true],
+    ["New filter", "Added", true],
+    ["Next idea", "Planned", false],
+  ]),
+];
+
 export const shop =
   (title: string): Draw =>
   (ctx, w, h) => {
