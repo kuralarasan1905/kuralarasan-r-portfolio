@@ -1,25 +1,23 @@
 import Navigation from "@/components/Navigation";
-import StackStory from "@/components/story/StackStory";
-import ExperienceSection from "@/components/ExperienceSection";
-import ProjectsSection from "@/components/ProjectsSection";
-import SkillsSection from "@/components/SkillsSection";
-import EducationSection from "@/components/EducationSection";
+import Hero from "@/components/Hero";
+import WorkSection from "@/components/WorkSection";
+import ProcessSection from "@/components/ProcessSection";
+import BackgroundSection from "@/components/BackgroundSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <div className="min-h-screen overflow-x-clip">
+    <>
       <Navigation />
-      <main>
-        <StackStory />
-        <ExperienceSection />
-        <ProjectsSection />
-        <SkillsSection />
-        <EducationSection />
+      <main className="overflow-x-clip">
+        <Hero />
+        <WorkSection />
+        <ProcessSection />
+        <BackgroundSection />
         <ContactSection />
       </main>
       <Footer />
-    </div>
+    </>
   );
 }
