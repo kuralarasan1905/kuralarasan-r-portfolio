@@ -1,11 +1,11 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import type { SceneState } from "../Scene3D";
-import { Pace, Warm } from "./Performance";
+import { Running, type SceneState } from "../Scene3D";
+import { OneByOne, Pace, sharpness } from "./Performance";
 
 const FOV = 26;
 
@@ -18,7 +18,7 @@ function Studio() {
   const scene = useThree((s) => s.scene);
   useEffect(() => {
     const maker = new THREE.PMREMGenerator(gl);
-    const target = maker.fromScene(new RoomEnvironment(), 0.04);
+    const target = maker.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: 128 });
     scene.environment = target.texture;
     scene.environmentIntensity = 0.45;
     return () => {
@@ -48,7 +48,8 @@ function Camera({ still, width, height, look }: { still: boolean } & Frame) {
 type Props = SceneState & { floor?: boolean; children: ReactNode } & Frame;
 
 /** Light, floor and camera shared by every scene. */
-export default function Stage({ still, active, onReady, onLost, floor = true, children, ...frame }: Props) {
+export default function Stage({ still, onReady, onLost, floor = true, children, ...frame }: Props) {
+  const running = useContext(Running);
   const [ready, setReady] = useState(false);
   // The example screens are drawn with the page font, so it has to be there first.
   useEffect(() => {
@@ -56,7 +57,7 @@ export default function Stage({ still, active, onReady, onLost, floor = true, ch
   }, []);
   if (!ready) return null;
   return (
-    <Canvas shadows="percentage" dpr={[1, 1.5]} frameloop={active ? "always" : "never"} camera={{ fov: FOV }} onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onLost)}>
+    <Canvas shadows="percentage" dpr={sharpness()} frameloop={running ? "always" : "never"} camera={{ fov: FOV }} onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onLost)}>
       <Studio />
       <Camera still={still} {...frame} />
       <ambientLight intensity={0.25} />
@@ -81,8 +82,7 @@ export default function Stage({ still, active, onReady, onLost, floor = true, ch
       )}
       <Pace />
       <Suspense fallback={null}>
-        {children}
-        <Warm onReady={onReady} />
+        <OneByOne onReady={onReady}>{children}</OneByOne>
       </Suspense>
     </Canvas>
   );

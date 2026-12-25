@@ -6,7 +6,10 @@ import * as THREE from "three";
 import { Box, C, Can } from "./kit";
 import type { SceneState } from "../Scene3D";
 import { Bubble, During, Person } from "./BuilderModel";
+import { useNow } from "./Performance";
 import Stage from "./Stage";
+
+const WAVING = { current: 3 };
 
 /** The visitor's message. It floats beside the avatar, and flies over once it is sent. */
 function Letter({ sent, still }: { sent: boolean; still: boolean }) {
@@ -31,10 +34,10 @@ function Letter({ sent, still }: { sent: boolean; still: boolean }) {
 
 /** The avatar waves. When the form is sent, the letter reaches him and gets a tick. */
 export default function HelloModel({ sent, ...state }: SceneState & { sent: boolean }) {
-  const during = { step: sent ? 1 : 0, still: state.still };
+  const during = { now: useNow(sent ? 1 : 0), still: state.still };
   return (
     <Stage {...state} width={5.3} height={2.75} look={2.65}>
-      <Person step={3} still={state.still} />
+      <Person now={WAVING} still={state.still} />
       <Letter sent={sent} still={state.still} />
       <During {...during} steps={[0]} at={[-1.85, 3.2, 0.2]}>
         <group scale={0.75}>

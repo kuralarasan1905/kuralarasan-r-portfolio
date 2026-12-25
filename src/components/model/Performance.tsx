@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { Children, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /** Prepares the scene in the background and draws it once, then says it is ready to be shown. */
-export function Warm({ onReady }: { onReady: () => void }) {
+function Warm({ onReady }: { onReady: () => void }) {
   const get = useThree((s) => s.get);
   const tell = useRef(onReady);
   useEffect(() => {
@@ -14,8 +14,7 @@ export function Warm({ onReady }: { onReady: () => void }) {
     const { gl, scene, camera } = get();
     gl.compileAsync(scene, camera).then(() => {
       if (gone) return;
-      const state = get();
-      if (state.frameloop === "never") state.advance(0.016);
+      get().advance(0.016);
       tell.current();
     });
     return () => {
@@ -25,22 +24,53 @@ export function Warm({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-/** Shadows are drawn on every second frame, and a device that cannot keep up gets fewer pixels. */
+/** Adds its children one at a time, with a breath between them, so building a scene never freezes the page. */
+export function OneByOne({ children, onReady }: { children: ReactNode; onReady: () => void }) {
+  const parts = Children.toArray(children);
+  const [count, setCount] = useState(0);
+  const done = count >= parts.length;
+  useEffect(() => {
+    if (done) return;
+    const next = setTimeout(() => setCount(count + 1), 30);
+    return () => clearTimeout(next);
+  }, [count, done]);
+  return (
+    <>
+      {parts.slice(0, count)}
+      {done && <Warm onReady={onReady} />}
+    </>
+  );
+}
+
+let sharpest = 1.5;
+/** How many pixels to draw. Every scene uses fewer once one of them could not keep up. */
+export const sharpness = () => Math.min(window.devicePixelRatio, sharpest);
+
+/** Shadows are drawn on every second frame, and a device that is late most of the time gets fewer pixels. */
 export function Pace() {
-  const seen = useRef({ frames: 0, time: 0, count: 0 });
+  const seen = useRef({ frames: 0, late: 0, count: 0 });
   useFrame((state, dt) => {
     const s = seen.current;
     state.gl.shadowMap.autoUpdate = false;
     if (s.count++ % 2 === 0) state.gl.shadowMap.needsUpdate = true;
-    if (dt > 0.25) return; // Back from another tab, or only just on screen.
-    s.time += dt;
+    if (dt > 1 / 45) s.late++;
     if (++s.frames < 45) return;
-    const slow = s.time / s.frames > 1 / 45;
-    s.frames = s.time = 0;
-    const dpr = state.viewport.dpr;
-    if (slow && dpr > 0.8) state.setDpr(Math.max(0.75, dpr * 0.8));
+    if (s.late > 25 && state.viewport.dpr > 0.8) {
+      sharpest = Math.max(0.75, state.viewport.dpr * 0.8);
+      state.setDpr(sharpest);
+    }
+    s.frames = s.late = 0;
   }, -1);
   return null;
+}
+
+/** The newest value, for parts that read it on every frame, so that a change does not rebuild them. */
+export function useNow<T>(value: T) {
+  const now = useRef(value);
+  useLayoutEffect(() => {
+    now.current = value;
+  }, [value]);
+  return now;
 }
 
 const shared = new Map<string, THREE.MeshStandardMaterial>();

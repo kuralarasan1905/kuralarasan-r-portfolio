@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { memo, useContext, useRef, type FC } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import type { SceneState } from "../Scene3D";
+import { Running, type SceneState } from "../Scene3D";
 import { softBox } from "./kit";
-import { Baked, Pace, Warm } from "./Performance";
+import { Baked, OneByOne, Pace, sharpness } from "./Performance";
 
 const WHITE = "#fbfcfb";
 const STONE = "#d3dcd7";
@@ -236,18 +236,20 @@ function Camera({ step, still }: { step: number; still: boolean }) {
   return null;
 }
 
-const stations = [Vendor, Requisition, Approval, PurchaseOrder, GoodsReceipt, Invoice];
+/** Only the stations that change are built again when the purchase moves on. */
+const stations = [Vendor, Requisition, Approval, PurchaseOrder, GoodsReceipt, Invoice].map((Station) => memo(Station as FC<{ on: boolean; open: boolean }>));
 
-export default function PurchaseModel({ step, still, active, onReady, onLost }: SceneState & { step: number }) {
+export default function PurchaseModel({ step, still, onReady, onLost }: SceneState & { step: number }) {
+  const running = useContext(Running);
   return (
-    <Canvas shadows="percentage" flat dpr={[1, 1.5]} frameloop={active ? "always" : "never"} camera={{ fov: 24, position: [0, 8, 18] }} onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onLost)}>
+    <Canvas shadows="percentage" flat dpr={sharpness()} frameloop={running ? "always" : "never"} camera={{ fov: 24, position: [0, 8, 18] }} onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onLost)}>
       <Camera step={step} still={still} />
       <ambientLight intensity={1.55} />
       <directionalLight
         position={[-6, 11, 8]}
         intensity={2.1}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1536, 1536]}
         shadow-camera-left={-13}
         shadow-camera-right={13}
         shadow-camera-top={8}
@@ -264,16 +266,17 @@ export default function PurchaseModel({ step, still, active, onReady, onLost }: 
         <meshBasicMaterial color="#c3cfc9" />
       </mesh>
       <Block at={[0, -0.1, -0.05]} size={[GAP * COUNT, 0.2, 3.7]} color="#f7f9f8" r={0.08} />
-      {stations.map((Station, i) => (
-        <group key={i} position={[stationX(i), 0, -0.25]} rotation={[0, i === 2 ? 0 : -0.3, 0]} scale={1.22}>
-          <Baked>
-            <Station on={step === i} open={step >= 2} />
-          </Baked>
-        </group>
-      ))}
-      <Purchase step={step} still={still} />
+      <OneByOne onReady={onReady}>
+        {stations.map((Station, i) => (
+          <group key={i} position={[stationX(i), 0, -0.25]} rotation={[0, i === 2 ? 0 : -0.3, 0]} scale={1.22}>
+            <Baked>
+              <Station on={step === i} open={i === 2 && step >= 2} />
+            </Baked>
+          </group>
+        ))}
+        <Purchase step={step} still={still} />
+      </OneByOne>
       <Pace />
-      <Warm onReady={onReady} />
     </Canvas>
   );
 }

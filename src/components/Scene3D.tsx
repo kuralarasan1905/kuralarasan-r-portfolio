@@ -1,10 +1,13 @@
 "use client";
 
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, createContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getImageProps } from "next/image";
 import { useInView, useReducedMotion } from "@/lib/view";
 
-export type SceneState = { still: boolean; active: boolean; onReady: () => void; onLost: () => void };
+export type SceneState = { still: boolean; onReady: () => void; onLost: () => void };
+
+/** True while the scene is ready and on screen. It draws nothing at any other time. */
+export const Running = createContext(false);
 
 let webgl: boolean | undefined;
 function hasWebgl() {
@@ -16,10 +19,30 @@ function hasWebgl() {
   return webgl;
 }
 
-/** Scenes start one after another, in quiet moments, so starting one never holds up scrolling or typing. */
-let queue = Promise.resolve();
-const quietMoment = () =>
-  (queue = queue.then(() => new Promise((go) => ("requestIdleCallback" in window ? requestIdleCallback(() => go(), { timeout: 2000 }) : setTimeout(go, 150)))));
+let moved = 0;
+const loaded = () => new Promise<unknown>((go) => (document.readyState === "complete" ? go(0) : addEventListener("load", go, { once: true })));
+/** Waits until nobody has scrolled or touched the page for a moment, so a starting scene is never felt. */
+const calm = () =>
+  new Promise<void>((go) => {
+    const look = () => {
+      const wait = moved + 350 - performance.now();
+      if (wait > 0) setTimeout(look, wait);
+      else if ("requestIdleCallback" in window) requestIdleCallback(() => go(), { timeout: 1500 });
+      else go();
+    };
+    look();
+  });
+
+/** Scenes start one after another, once the page has loaded and is at rest. */
+let queue: Promise<unknown> | undefined;
+function quietMoment() {
+  if (!queue) {
+    const note = () => (moved = performance.now());
+    for (const name of ["scroll", "touchstart", "touchmove"]) addEventListener(name, note, { passive: true });
+    queue = loaded();
+  }
+  return (queue = queue.then(calm));
+}
 
 class Guard extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -42,10 +65,11 @@ type Props = {
   label: string;
   className: string;
   fit?: "cover" | "contain";
+  paused?: boolean;
   children: (state: SceneState) => ReactNode;
 };
 
-export default function Scene3D({ slug, narrow, label, className, fit = "contain", children }: Props) {
+export default function Scene3D({ slug, narrow, label, className, fit = "contain", paused = false, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const near = useInView(box, "900px");
   const active = useInView(box);
@@ -62,13 +86,19 @@ export default function Scene3D({ slug, narrow, label, className, fit = "contain
     };
   }, [near, started]);
 
-  const stop = () => {
-    setReady(false);
-    setStarted(false);
-    webgl = false;
-  };
+  // Kept between renders, so scrolling past a scene does not rebuild it.
+  const scene = useMemo(() => {
+    if (!started) return null;
+    const stop = () => {
+      setReady(false);
+      setStarted(false);
+      webgl = false;
+    };
+    return <Guard onFail={stop}>{children({ still, onReady: () => setReady(true), onLost: stop })}</Guard>;
+  }, [started, still, children]);
+
   const picture = (name: string) => {
-    const { props } = getImageProps({ src: `/work/${name}.jpg`, alt: "", fill: true, sizes: "(min-width: 1024px) 60vw, 100vw", priority: !!narrow });
+    const { props } = getImageProps({ src: `/work/${name}.jpg`, alt: "", fill: true, sizes: narrow ? "100vw" : "(min-width: 1024px) 60vw, 100vw", priority: !!narrow });
     return props;
   };
   return (
@@ -77,11 +107,9 @@ export default function Scene3D({ slug, narrow, label, className, fit = "contain
         {narrow && <source media="(max-width: 1023px)" srcSet={picture(narrow).srcSet} sizes="100vw" />}
         <img {...picture(slug)} alt="" className={`${fit === "cover" ? "object-cover" : "object-contain"} transition-opacity duration-300 ${ready ? "opacity-0" : ""}`} />
       </picture>
-      {started && (
-        <div className={`absolute inset-0 transition-opacity duration-300 ${ready ? "" : "opacity-0"}`}>
-          <Guard onFail={stop}>{children({ still, active, onReady: () => setReady(true), onLost: stop })}</Guard>
-        </div>
-      )}
+      <Running.Provider value={active && ready && !paused}>
+        <div className={`absolute inset-0 transition-opacity duration-300 ${ready ? "" : "opacity-0"}`}>{scene}</div>
+      </Running.Provider>
     </div>
   );
 }

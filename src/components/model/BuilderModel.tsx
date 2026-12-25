@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Box, C, Can, Mat, Monitor, type V3 } from "./kit";
 import type { SceneState } from "../Scene3D";
-import { Baked } from "./Performance";
+import { Baked, useNow } from "./Performance";
 import { builder } from "./screens";
 import Stage from "./Stage";
 
@@ -208,8 +208,11 @@ const profile = [
   [0.17, 2.5],
 ].map(([x, y]) => new THREE.Vector2(x, y));
 
+/** The current step. */
+type Now = RefObject<number>;
+
 /** The avatar. Steps 0 to 3 are the four stages of a project; step 3 waves. */
-export function Person({ step, still }: { step: number; still: boolean }) {
+export function Person({ now, still }: { now: Now; still: boolean }) {
   const left = useMemo(() => new THREE.Vector3(...poses[0].left), []);
   const right = useMemo(() => new THREE.Vector3(...poses[0].right), []);
   const head = useRef<THREE.Group>(null);
@@ -218,6 +221,7 @@ export function Person({ step, still }: { step: number; still: boolean }) {
   const goal = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ clock, pointer }, dt) => {
     const t = still ? 0 : clock.elapsedTime;
+    const step = now.current;
     const pose = poses[step];
     const ease = still ? 1 : 1 - Math.exp(-6 * Math.min(dt, 0.1));
     goal.set(...pose.left);
@@ -284,12 +288,12 @@ export function Person({ step, still }: { step: number; still: boolean }) {
 }
 
 /** Shows its children only during the given steps, growing in and out. */
-export function During({ steps, step, still, at, children }: { steps: number[]; step: number; still: boolean; at: V3; children: React.ReactNode }) {
+export function During({ steps, now, still, at, children }: { steps: number[]; now: Now; still: boolean; at: V3; children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null);
-  const shown = steps.includes(step) ? 1 : 0;
   useFrame(({ clock }, dt) => {
     const g = ref.current;
     if (!g) return;
+    const shown = steps.includes(now.current) ? 1 : 0;
     g.scale.setScalar(still ? Math.max(shown, 0.001) : Math.max(0.001, THREE.MathUtils.damp(g.scale.x, shown, 7, dt)));
     g.visible = g.scale.x > 0.02;
     g.position.y = at[1] + (still ? 0 : Math.sin(clock.elapsedTime * 1.6 + at[0]) * 0.04);
@@ -321,12 +325,13 @@ export function Bubble({ lines, color, tail = -1 }: { lines: number[]; color: st
 }
 
 /** A server whose lights turn green, one by one, when the work goes live. */
-function Server({ step, still }: { step: number; still: boolean }) {
+function Server({ now, still }: { now: Now; still: boolean }) {
   const lights = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const since = useRef(0);
   const live = useMemo(() => new THREE.Color("#21c48d"), []);
   const off = useMemo(() => new THREE.Color("#4c5955"), []);
   useFrame(({ clock }, dt) => {
+    const step = now.current;
     since.current = step === 2 ? since.current + dt : 0;
     lights.current.forEach((m, i) => {
       if (!m) return;
@@ -357,64 +362,61 @@ function Server({ step, still }: { step: number; still: boolean }) {
   );
 }
 
-function Desk({ step }: { step: number }) {
-  return (
-    <>
-      <Baked>
-        <Box at={[0.75, DESK - 0.05, 0.62]} size={[4.5, 0.1, 1.35]} color={C.wood} rough={0.6} r={0.03} />
-        {[
-          [-1.35, 0.1],
-          [2.85, 0.1],
-          [-1.35, 1.15],
-          [2.85, 1.15],
-        ].map(([x, z]) => (
-          <Can key={`${x}${z}`} at={[x, DESK / 2 - 0.05, z]} top={0.05} bottom={0.035} h={DESK - 0.1} color={C.dark} />
-        ))}
-        <group position={[0, DESK, 0.56]}>
-          <Box at={[0, 0.03, 0]} size={[0.95, 0.05, 0.34]} color={C.steel} metal={0.6} rough={0.4} r={0.02} />
-          {[-0.09, 0, 0.09].map((z) => (
-            <Box key={z} at={[0, 0.06, z]} size={[0.86, 0.02, 0.07]} color={C.dark} rough={0.8} r={0.008} />
-          ))}
-        </group>
-        <group position={[-0.72, DESK, 0.95]}>
-          <Can at={[0, 0.13, 0]} top={0.11} bottom={0.1} h={0.26} color={C.paper} rough={0.3} />
-          <mesh position={[-0.13, 0.13, 0]}>
-            <torusGeometry args={[0.065, 0.018, 10, 24]} />
-            <Mat rough={0.3} />
-          </mesh>
-        </group>
-      </Baked>
-      <Monitor key={step} at={[1.9, DESK, 0.35]} turn={-0.22} scale={0.68} draw={builder[step]} />
-    </>
-  );
-}
+const Desk = () => (
+  <Baked>
+    <Box at={[0.75, DESK - 0.05, 0.62]} size={[4.5, 0.1, 1.35]} color={C.wood} rough={0.6} r={0.03} />
+    {[
+      [-1.35, 0.1],
+      [2.85, 0.1],
+      [-1.35, 1.15],
+      [2.85, 1.15],
+    ].map(([x, z]) => (
+      <Can key={`${x}${z}`} at={[x, DESK / 2 - 0.05, z]} top={0.05} bottom={0.035} h={DESK - 0.1} color={C.dark} />
+    ))}
+    <group position={[0, DESK, 0.56]}>
+      <Box at={[0, 0.03, 0]} size={[0.95, 0.05, 0.34]} color={C.steel} metal={0.6} rough={0.4} r={0.02} />
+      {[-0.09, 0, 0.09].map((z) => (
+        <Box key={z} at={[0, 0.06, z]} size={[0.86, 0.02, 0.07]} color={C.dark} rough={0.8} r={0.008} />
+      ))}
+    </group>
+    <group position={[-0.72, DESK, 0.95]}>
+      <Can at={[0, 0.13, 0]} top={0.11} bottom={0.1} h={0.26} color={C.paper} rough={0.3} />
+      <mesh position={[-0.13, 0.13, 0]}>
+        <torusGeometry args={[0.065, 0.018, 10, 24]} />
+        <Mat rough={0.3} />
+      </mesh>
+    </group>
+  </Baked>
+);
 
 export default function BuilderModel({ step, ...state }: SceneState & { step: number }) {
   const { still } = state;
-  const during = { step, still };
-  return (
-    <Stage {...state} width={6.7} height={4.6} look={2}>
-      <Person step={step} still={still} />
-      <Desk step={step} />
-      <Server step={step} still={still} />
-      <During {...during} steps={[0]} at={[-1.55, 3.55, 0.3]}>
+  const now = useNow(step);
+  // Built once. Only the monitor is told about a new step; everything else reads it while drawing.
+  const parts = useMemo(() => {
+    const during = { now, still };
+    return [
+      <Person key="person" now={now} still={still} />,
+      <Desk key="desk" />,
+      <Server key="server" now={now} still={still} />,
+      <During key="asked" {...during} steps={[0]} at={[-1.55, 3.55, 0.3]}>
         <Bubble color={C.paper} lines={[0.9, 1.1, 0.7]} tail={1} />
-      </During>
-      <During {...during} steps={[0]} at={[0, DESK + 0.1, 0.72]}>
+      </During>,
+      <During key="notes" {...during} steps={[0]} at={[0, DESK + 0.1, 0.72]}>
         <Box at={[-0.18, 0, 0]} size={[0.62, 0.03, 0.5]} turn={[0.1, 0.08, 0]} color="#ffffff" rough={0.9} r={0.01} />
-      </During>
-      <During {...during} steps={[3]} at={[-1.6, 3.6, 0.3]}>
+      </During>,
+      <During key="question" {...during} steps={[3]} at={[-1.6, 3.6, 0.3]}>
         <Bubble color={C.paper} lines={[1.05, 0.6]} tail={-1} />
-      </During>
-      <During {...during} steps={[3]} at={[1.55, 3.72, 0.3]}>
+      </During>,
+      <During key="answer" {...during} steps={[3]} at={[1.55, 3.72, 0.3]}>
         <Bubble color={C.green} lines={[0.85]} tail={-1} />
-      </During>
-      <During {...during} steps={[2]} at={[-2.2, 3.15, 0.3]}>
+      </During>,
+      <During key="live" {...during} steps={[2]} at={[-2.2, 3.15, 0.3]}>
         <Can top={0.34} h={0.1} turn={[Math.PI / 2, 0, 0]} color={C.green} rough={0.4} />
         <Box at={[-0.09, -0.04, 0.07]} size={[0.2, 0.07, 0.03]} turn={[0, 0, -0.8]} color="#ffffff" r={0.014} />
         <Box at={[0.07, 0.03, 0.07]} size={[0.36, 0.07, 0.03]} turn={[0, 0, 0.85]} color="#ffffff" r={0.014} />
-      </During>
-      {[0, 1, 2].map((i) => (
+      </During>,
+      ...[0, 1, 2].map((i) => (
         <During
           key={i}
           {...during}
@@ -438,7 +440,13 @@ export default function BuilderModel({ step, ...state }: SceneState & { step: nu
             ))}
           </group>
         </During>
-      ))}
+      )),
+    ];
+  }, [now, still]);
+  return (
+    <Stage {...state} width={6.7} height={4.6} look={2}>
+      {parts}
+      <Monitor at={[1.9, DESK, 0.35]} turn={-0.22} scale={0.68} draw={builder[step]} />
     </Stage>
   );
 }
