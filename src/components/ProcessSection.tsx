@@ -26,8 +26,8 @@ export default function ProcessSection() {
           <Image
             src="/kuralarasan.jpg"
             alt="Kuralarasan R"
-            width={514}
-            height={560}
+            width={440}
+            height={480}
             sizes="(min-width: 1024px) 320px, 256px"
             className="h-auto w-64 rounded-lg lg:w-80"
           />
