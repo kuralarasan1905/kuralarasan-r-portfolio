@@ -192,7 +192,8 @@ const profile = [
   [0, 1.28], [0.47, 1.28], [0.48, 1.4], [0.47, 1.62], [0.5, 1.9], [0.55, 2.12], [0.55, 2.26], [0.45, 2.38], [0.28, 2.46], [0.17, 2.5],
 ].map(([x, y]) => new THREE.Vector2(x, y));
 
-function Person({ step, still }: { step: number; still: boolean }) {
+/** The avatar. Steps 0 to 3 are the four stages of a project; step 3 waves. */
+export function Person({ step, still }: { step: number; still: boolean }) {
   const left = useMemo(() => new THREE.Vector3(...poses[0].left), []);
   const right = useMemo(() => new THREE.Vector3(...poses[0].right), []);
   const head = useRef<THREE.Group>(null);
@@ -263,7 +264,7 @@ function Person({ step, still }: { step: number; still: boolean }) {
 }
 
 /** Shows its children only during the given steps, growing in and out. */
-function During({ steps, step, still, at, children }: { steps: number[]; step: number; still: boolean; at: V3; children: React.ReactNode }) {
+export function During({ steps, step, still, at, children }: { steps: number[]; step: number; still: boolean; at: V3; children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null);
   const shown = steps.includes(step) ? 1 : 0;
   useFrame(({ clock }, dt) => {
@@ -280,7 +281,7 @@ function During({ steps, step, still, at, children }: { steps: number[]; step: n
   );
 }
 
-function Bubble({ lines, color, tail = -1 }: { lines: number[]; color: string; tail?: -1 | 1 }) {
+export function Bubble({ lines, color, tail = -1 }: { lines: number[]; color: string; tail?: -1 | 1 }) {
   const h = 0.26 + lines.length * 0.17;
   return (
     <group>

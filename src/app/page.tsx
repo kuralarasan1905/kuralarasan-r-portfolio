@@ -1,5 +1,6 @@
 import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
+import NeedPicker from "@/components/NeedPicker";
 import WorkSection from "@/components/WorkSection";
 import ProcessSection from "@/components/ProcessSection";
 import BackgroundSection from "@/components/BackgroundSection";
@@ -12,6 +13,7 @@ export default function Home() {
       <Navigation />
       <main className="overflow-x-clip">
         <Hero />
+        <NeedPicker />
         <WorkSection />
         <ProcessSection />
         <BackgroundSection />

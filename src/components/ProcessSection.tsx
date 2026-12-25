@@ -3,7 +3,7 @@ import BuilderDemo from "./BuilderDemo";
 
 export default function ProcessSection() {
   return (
-    <section id="process" className="bg-[#0d2b22] py-20 text-white lg:py-28">
+    <section id="process" className="bg-[#0d2b22] py-16 text-white lg:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="grid items-center gap-x-16 gap-y-10 md:grid-cols-[1fr_auto]">
           <div>
@@ -22,8 +22,8 @@ export default function ProcessSection() {
             alt="Kuralarasan R"
             width={440}
             height={480}
-            sizes="(min-width: 1024px) 320px, 256px"
-            className="h-auto w-64 rounded-lg lg:w-80"
+            sizes="(min-width: 1024px) 320px, (min-width: 768px) 256px, 100vw"
+            className="aspect-[4/3] w-full rounded-lg object-cover object-[50%_20%] md:aspect-auto md:w-64 lg:w-80"
           />
         </div>
         <BuilderDemo />

@@ -1,10 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
-import { useInView } from "framer-motion";
 import { Pause, Play } from "lucide-react";
-import SceneGuard from "./SceneGuard";
+import Scene3D from "./Scene3D";
 import { Button } from "./ui/button";
 import { useSteps } from "./useSteps";
 
@@ -19,25 +17,19 @@ const steps = [
 
 /** The four stages of a project, acted out by a 3D drawing of the person who does them. */
 export default function BuilderDemo() {
-  const [lost, setLost] = useState(false);
-  const { step, pick, playing, toggle, still, box, inView } = useSteps(steps.length, 5000);
-  // The model is only downloaded when the visitor gets close to it.
-  const near = useInView(box, { margin: "600px", once: true });
+  const { step, pick, playing, toggle, box } = useSteps(steps.length, 5000);
 
   return (
-    <div className="mt-16 grid items-center gap-x-12 gap-y-8 lg:grid-cols-[1.5fr_1fr]">
+    <div className="mt-12 grid lg:mt-16 items-center gap-x-12 gap-y-8 lg:grid-cols-[1.5fr_1fr]">
       <figure>
-        <div
-          ref={box}
-          role="img"
-          aria-label="3D drawing of Kuralarasan at a desk, working through the four steps"
-          className="relative aspect-[4/3] overflow-hidden rounded-lg bg-[#dfe8e3] lg:aspect-[3/2]"
-        >
-          {near && (
-            <SceneGuard slug="builder" lost={lost}>
-              <BuilderModel step={step} still={still} active={inView} onLost={() => setLost(true)} />
-            </SceneGuard>
-          )}
+        <div ref={box}>
+          <Scene3D
+            slug="builder"
+            label="3D drawing of Kuralarasan at a desk, working through the four steps"
+            className="aspect-[4/3] overflow-hidden rounded-lg bg-[#dfe8e3] lg:aspect-[3/2]"
+          >
+            {(state) => <BuilderModel step={step} {...state} />}
+          </Scene3D>
         </div>
         <figcaption className="mt-3 flex items-center justify-between gap-6 text-white/80">
           A drawing of me at work, with example screens.

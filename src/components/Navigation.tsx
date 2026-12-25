@@ -19,7 +19,7 @@ export default function Navigation() {
         <Link href="/" className="text-lg font-semibold tracking-tight">
           Kuralarasan R
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-5 md:flex lg:gap-8">
           {links.map(([name, href]) => (
             <Link key={href} href={href} className="underline-offset-8 hover:underline">
               {name}

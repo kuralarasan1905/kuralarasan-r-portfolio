@@ -43,10 +43,10 @@ function Camera({ still, width, height, look }: { still: boolean } & Frame) {
   return null;
 }
 
-type Props = { still: boolean; active: boolean; onLost: () => void; children: ReactNode } & Frame;
+type Props = { still: boolean; active: boolean; onLost: () => void; floor?: boolean; children: ReactNode } & Frame;
 
 /** Light, floor and camera shared by every scene. */
-export default function Stage({ still, active, onLost, children, ...frame }: Props) {
+export default function Stage({ still, active, onLost, floor = true, children, ...frame }: Props) {
   const [ready, setReady] = useState(false);
   // The example screens are drawn with the page font, so it has to be there first.
   useEffect(() => {
@@ -71,10 +71,12 @@ export default function Stage({ still, active, onLost, children, ...frame }: Pro
         shadow-bias={-0.0003}
         shadow-normalBias={0.03}
       />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[60, 40]} />
-        <shadowMaterial color="#10201b" opacity={0.24} />
-      </mesh>
+      {floor && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[60, 40]} />
+          <shadowMaterial color="#10201b" opacity={0.24} />
+        </mesh>
+      )}
       <Suspense fallback={null}>{children}</Suspense>
     </Canvas>
   );

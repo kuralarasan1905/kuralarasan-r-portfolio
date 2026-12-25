@@ -56,7 +56,7 @@ export const ramp = (t: number, from: number, to: number) => THREE.MathUtils.smo
 
 export type Draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
 
-function useDrawing(draw: Draw, w: number, h: number) {
+export function useDrawing(draw: Draw, w: number, h: number) {
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = w;

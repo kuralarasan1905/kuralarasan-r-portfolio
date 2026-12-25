@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { MessageCircle } from "lucide-react";
+import { HelloScene } from "./DevScenes";
+import { projects } from "./projects";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -14,8 +17,26 @@ type Status = { state: "idle" | "sending" | "sent" } | { state: "failed"; mailto
 
 const field = "mt-2 h-12 border-input bg-white text-base";
 
+/** Starts the message for visitors who came from a project: /?about=<slug>#contact */
+function StartMessage({ onProject }: { onProject: (text: string) => void }) {
+  const about = useSearchParams().get("about");
+  const project = projects.find((p) => p.slug === about);
+  useEffect(() => {
+    if (project) onProject(`I need something like ${project.name}. `);
+  }, [project, onProject]);
+  return null;
+}
+
 export default function ContactSection() {
   const [status, setStatus] = useState<Status>({ state: "idle" });
+
+  const message = useRef<HTMLTextAreaElement>(null);
+  const started = useRef("");
+  const startWith = useCallback((text: string) => {
+    // Never replaces words the visitor typed.
+    if (!message.current || message.current.value !== started.current) return;
+    message.current.value = started.current = text;
+  }, []);
 
   const send = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -40,7 +61,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="bg-white py-20 lg:py-28">
+    <section id="contact" className="bg-white py-16 lg:py-24">
       <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-5 sm:px-8 lg:grid-cols-2 lg:px-10">
         <div>
           <h2 className="text-4xl leading-[1.05] lg:text-6xl">Tell me what slows your business down</h2>
@@ -62,6 +83,7 @@ export default function ContactSection() {
             </a>
           </p>
           <p className="mt-4 text-muted-foreground">Chennai, Tamil Nadu, India</p>
+          <HelloScene sent={status.state === "sent"} />
         </div>
 
         <div aria-live="polite">
@@ -75,6 +97,9 @@ export default function ContactSection() {
             </div>
           ) : (
             <form onSubmit={send} className="space-y-5">
+              <Suspense fallback={null}>
+                <StartMessage onProject={startWith} />
+              </Suspense>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="name" className="font-medium">
@@ -103,7 +128,7 @@ export default function ContactSection() {
                 <label htmlFor="message" className="font-medium">
                   About the work
                 </label>
-                <Textarea id="message" name="message" required maxLength={5000} className={`${field} min-h-36`} />
+                <Textarea ref={message} id="message" name="message" required maxLength={5000} className={`${field} min-h-36`} />
               </div>
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="_honey">Leave this empty</label>

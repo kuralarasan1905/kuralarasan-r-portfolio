@@ -3,7 +3,7 @@ import PurchaseDemo from "./PurchaseDemo";
 
 export default function Hero() {
   return (
-    <section id="home" className="pb-20 lg:pb-28">
+    <section id="home" className="pb-14 lg:pb-20">
       <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-7 px-5 pt-10 sm:px-8 lg:grid-cols-[1.45fr_1fr] lg:items-end lg:px-10 lg:pt-14">
         <h1 className="text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl">I build the software businesses run on</h1>
         <div>

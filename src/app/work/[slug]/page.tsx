@@ -67,7 +67,7 @@ export default async function ProjectPage({ params }: Props) {
                   className={`h-12 px-6 text-base ${project.site ? "border-foreground bg-transparent" : ""}`}
                   asChild
                 >
-                  <Link href="/#contact">Ask for something similar</Link>
+                  <Link href={`/?about=${slug}#contact`}>Ask for something similar</Link>
                 </Button>
               </div>
             </div>
@@ -107,7 +107,7 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         )}
 
-        <section className="mt-20 bg-white py-20 lg:mt-24 lg:py-28">
+        <section className="mt-14 bg-white py-16 lg:mt-20 lg:py-24">
           <div className={`${wrap} grid gap-x-16 gap-y-12 lg:grid-cols-2`}>
             <div>
               <h2 className="text-4xl leading-[1.05] lg:text-5xl">What I built</h2>
@@ -129,7 +129,7 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         </section>
 
-        <Link href={`/work/${next.slug}`} className="group block py-16 lg:py-20">
+        <Link href={`/work/${next.slug}`} className="group block py-12 lg:py-16">
           <span className={`${wrap} flex items-center justify-between gap-6`}>
             <span>
               <span className="block text-muted-foreground">Next project</span>
