@@ -1,7 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
-
 const experiences = [
   {
     title: "Full Stack Developer",
@@ -51,38 +47,28 @@ const experiences = [
 
 export default function ExperienceSection() {
   return (
-    <section id="experience" className="py-20 relative">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-4xl md:text-5xl font-bold mb-12 text-center">Experience</h2>
-        <ol className="relative border-l border-border ml-2 space-y-12">
+    <section id="experience" className="bg-white py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <h2 className="text-4xl leading-[1.02] sm:text-5xl lg:text-6xl">Where I have worked</h2>
+        <ol className="mt-14 border-b-2 border-foreground">
           {experiences.map((exp) => (
-            <motion.li
-              key={exp.company}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.5 }}
-              className="relative pl-8"
-            >
-              <span className="absolute -left-[7px] top-2 h-3.5 w-3.5 rounded-full bg-blue-500 ring-4 ring-background" />
-              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-4">
-                <h3 className="text-xl md:text-2xl font-bold">{exp.company}</h3>
-                <p className="text-sm text-muted-foreground whitespace-nowrap">{exp.period}</p>
+            <li key={exp.company} className="grid gap-x-10 gap-y-5 border-t-2 border-foreground py-10 lg:grid-cols-2">
+              <div>
+                <h3 className="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight lg:text-4xl">
+                  {exp.company}
+                </h3>
+                <p className="mt-2 text-lg">{exp.title}</p>
+                <p className="text-lg text-muted-foreground">{exp.period}</p>
               </div>
-              <p className="font-medium mb-3">{exp.title}, Chennai</p>
-              <ul className="list-disc pl-5 space-y-1.5 text-muted-foreground marker:text-blue-500">
-                {exp.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-              <ul className="flex flex-wrap gap-2 mt-4" aria-label="Technologies">
-                {exp.tech.map((tech) => (
-                  <li key={tech} className="px-3 py-1 bg-primary/10 rounded-full text-xs font-medium">
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-            </motion.li>
+              <div>
+                <ul className="list-disc space-y-2 pl-5 text-lg text-pretty marker:text-[#ff7448]">
+                  {exp.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+                <p className="mt-4 font-semibold">{exp.tech.join(", ")}</p>
+              </div>
+            </li>
           ))}
         </ol>
       </div>

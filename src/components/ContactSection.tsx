@@ -1,16 +1,13 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef, useState } from "react";
-import { Mail, MapPin, Send } from "lucide-react";
+import { useState } from "react";
+import { Send } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { toast } from "sonner";
 
 export default function ContactSection() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.2 });
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -42,72 +39,28 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-20 relative" ref={ref}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">Get In Touch</h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-primary to-blue-600 mx-auto"></div>
-          <p className="text-muted-foreground mt-4 max-w-lg mx-auto">
-            Feel free to reach out for collaborations, opportunities, or just a
-            friendly chat!
+    <section id="contact" className="bg-foreground py-24 text-white lg:py-32">
+      <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-2 lg:gap-10 lg:px-10">
+        <div>
+          <h2 className="text-5xl leading-[0.98] text-balance sm:text-6xl xl:text-7xl">Have something to build?</h2>
+          <p className="mt-6 max-w-md text-lg text-white/80 text-pretty">
+            Send me the problem. I can take it from the first screen to the database and keep it running.
           </p>
-        </motion.div>
-
-        <div className="grid md:grid-cols-2 gap-12">
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -50 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="space-y-6"
+          <a
+            href="mailto:kuralarasan1905@gmail.com"
+            className="mt-10 block w-fit text-xl font-semibold text-[#ffc531] underline decoration-2 underline-offset-8 sm:text-2xl"
           >
-            <div>
-              <h3 className="text-2xl font-bold mb-4">Contact Information</h3>
-              <p className="text-muted-foreground mb-6">
-                I&apos;m always open to discussing new projects, creative ideas,
-                or opportunities to be part of your vision.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <a
-                href="mailto:kuralarasan1905@gmail.com"
-                className="flex items-start gap-4 p-4 bg-card border border-border rounded-lg hover:border-primary transition-all group"
-              >
-                <div className="p-3 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                  <Mail className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <h4 className="font-semibold mb-1">Email</h4>
-                  <span className="text-muted-foreground group-hover:text-primary transition-colors">
-                    kuralarasan1905@gmail.com
-                  </span>
-                </div>
-              </a>
-
-              <div className="flex items-start gap-4 p-4 bg-card border border-border rounded-lg hover:border-primary transition-all">
-                <div className="p-3 rounded-full bg-primary/10">
-                  <MapPin className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <h4 className="font-semibold mb-1">Location</h4>
-                  <p className="text-muted-foreground">
-                    Chennai, Tamil Nadu, India
-                  </p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
+            kuralarasan1905@gmail.com
+          </a>
+          <a
+            href="/resume.pdf"
+            download="Kuralarasan_R_Resume.pdf"
+            className="mt-6 block w-fit text-xl font-semibold underline decoration-2 underline-offset-8 sm:text-2xl"
           >
+            Download CV
+          </a>
+          <p className="mt-8 text-white/80">Chennai, Tamil Nadu, India</p>
+        </div>
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -118,6 +71,7 @@ export default function ContactSection() {
                     Name
                   </label>
                   <Input
+                    className="h-12 rounded-xl border-0 bg-white text-base text-foreground"
                     id="name"
                     name="name"
                     type="text"
@@ -135,6 +89,7 @@ export default function ContactSection() {
                     Email
                   </label>
                   <Input
+                    className="h-12 rounded-xl border-0 bg-white text-base text-foreground"
                     id="email"
                     name="email"
                     type="email"
@@ -154,6 +109,7 @@ export default function ContactSection() {
                   Subject
                 </label>
                 <Input
+                  className="h-12 rounded-xl border-0 bg-white text-base text-foreground"
                   id="subject"
                   name="subject"
                   type="text"
@@ -172,6 +128,7 @@ export default function ContactSection() {
                   Message
                 </label>
                 <Textarea
+                  className="min-h-36 rounded-xl border-0 bg-white text-base text-foreground"
                   id="message"
                   name="message"
                   required
@@ -184,14 +141,12 @@ export default function ContactSection() {
 
               <Button
                 type="submit"
-                className="w-full text-lg py-6 group"
+                className="h-14 w-full rounded-full bg-[#ffc531] text-lg text-foreground hover:bg-[#ffd566] group"
               >
                 <Send className="mr-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 Open in Email App
               </Button>
             </form>
-          </motion.div>
-        </div>
       </div>
     </section>
   );

@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useState } from "react";
 import { Globe } from "lucide-react";
 import { Button } from "./ui/button";
@@ -147,13 +146,11 @@ const projects: Project[] = [
   },
 ];
 
+const tint = (project: Project) => ({ "--hue": project.hue }) as React.CSSProperties;
+
 function StackCover({ project }: { project: Project }) {
   return (
-    <div
-      aria-hidden="true"
-      className="stack-cover"
-      style={{ "--hue": project.hue } as React.CSSProperties}
-    >
+    <div aria-hidden="true" className="stack-cover">
       <div className="stack-cover-layers">
         {[...project.layers].reverse().map((layer, i) => (
           <span key={layer} style={{ "--level": i } as React.CSSProperties}>
@@ -179,7 +176,7 @@ function TechList({ items }: { items: string[] }) {
 
 function LiveLink({ url }: { url: string }) {
   return (
-    <Button variant="outline" className="flex-1" asChild>
+    <Button variant="outline" className="rounded-full border-foreground bg-transparent px-6" asChild>
       <a href={url} target="_blank" rel="noopener noreferrer">
         Visit Site
         <Globe className="h-4 w-4" />
@@ -192,40 +189,44 @@ export default function ProjectsSection() {
   const [selected, setSelected] = useState<Project | null>(null);
 
   return (
-    <section id="projects" className="py-20 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-4xl md:text-5xl font-bold mb-12 text-center">Projects</h2>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
-            <motion.article
+    <section id="projects" className="py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <h2 className="text-4xl leading-[1.02] sm:text-5xl lg:text-6xl">Things I have built</h2>
+        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+          {projects.map((project, i) => (
+            <article
               key={project.title}
-              initial={{ opacity: 0, y: 32 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.5, delay: (index % 3) * 0.08 }}
-              className="stack-card flex flex-col bg-card border border-border rounded-lg overflow-hidden"
+              style={tint(project)}
+              className={`stack-card flex flex-col rounded-[2rem] overflow-hidden ${
+                i === 0 ? "stack-card-lead md:col-span-2 lg:col-span-6 lg:flex-row-reverse" : i < 3 ? "lg:col-span-3" : "lg:col-span-2"
+              }`}
             >
               <StackCover project={project} />
-              <div className="flex flex-col flex-1 p-6">
-                <h3 className="text-2xl font-bold">{project.title}</h3>
-                <p className="font-medium mb-1">{project.subtitle}</p>
-                <p className="text-sm text-muted-foreground mb-4">{project.period}</p>
-                <p className="text-muted-foreground mb-5 line-clamp-3">{project.features[0]}</p>
-                <TechList items={project.techStack.slice(0, 5)} />
-                <div className="flex gap-3 mt-auto pt-6">
-                  <Button className="flex-1" onClick={() => setSelected(project)}>
+              <div className={`flex flex-1 flex-col p-7 ${i === 0 ? "lg:justify-center lg:p-12" : ""}`}>
+                <h3
+                  className={`font-[family-name:var(--font-display)] font-extrabold tracking-tight ${
+                    i === 0 ? "text-5xl lg:text-7xl" : i < 3 ? "text-4xl" : "text-3xl"
+                  }`}
+                >
+                  {project.title}
+                </h3>
+                <p className={`mt-2 font-semibold ${i === 0 ? "text-xl" : ""}`}>{project.subtitle}</p>
+                <p className="mt-1">{project.period}</p>
+                {i < 3 && <p className="mt-5 max-w-prose text-lg text-pretty">{project.features[0]}.</p>}
+                <div className={`flex flex-wrap gap-3 pt-7 ${i === 0 ? "" : "mt-auto"}`}>
+                  <Button className="rounded-full px-6" onClick={() => setSelected(project)}>
                     View Details
                   </Button>
                   {project.liveUrl && <LiveLink url={project.liveUrl} />}
                 </div>
               </div>
-            </motion.article>
+            </article>
           ))}
         </div>
       </div>
 
       <Dialog open={!!selected} onOpenChange={() => setSelected(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="bg-white rounded-3xl max-w-2xl max-h-[90vh] overflow-y-auto">
           {selected && (
             <div className="space-y-5">
               <div>
@@ -236,7 +237,7 @@ export default function ProjectsSection() {
                   {selected.client} ({selected.period})
                 </DialogDescription>
               </div>
-              <ul className="list-disc pl-5 space-y-2 marker:text-blue-500">
+              <ul className="list-disc pl-5 space-y-2 marker:text-[#ff7448]">
                 {selected.features.map((feature) => (
                   <li key={feature}>{feature}</li>
                 ))}
